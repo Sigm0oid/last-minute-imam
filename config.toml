@@ -1,0 +1,42 @@
+# Last-Minute Imam configuration. Read by the Python pipeline.
+# The website has its own small config in site/site.config.mjs.
+
+[site]
+name = "Last-Minute Imam"
+url = "https://lastminuteimam.org"   # change to your real domain
+
+[pipeline]
+# Gemini model used to draft scripts. Check https://ai.google.dev/gemini-api/docs/models
+# for the current model names and swap this when a better one ships.
+model = "gemini-2.5-pro"
+# "low" makes video input much cheaper. The talk is mostly audio, so low is fine.
+media_resolution = "low"
+# Max new khutbahs drafted per weekly run.
+max_new_per_run = 3
+# How many recent uploads to scan per channel.
+lookback = 50
+# Title must match this (khutbah, khutba, khotba, khotbah, hutba...).
+title_include = '(?i)\bkh?[uo]tbah?\b'
+# Skip short clips. Remove "highlights" if you want those too.
+title_exclude = '(?i)\b(highlights?|shorts?|clip|trailer)\b'
+# Quran text style pulled from Quran.com: "imlaei" (modern spelling, with tashkeel)
+# or "uthmani" (mushaf spelling).
+quran_script = "imlaei"
+
+[newsletter]
+# Signed PDF links in the supporters email stay valid this many days.
+pdf_link_days = 14
+
+# One block per channel. The pipeline only drafts from channels whose
+# permission starts with "GRANTED". Keep the email proof somewhere safe.
+[[channels]]
+handle = "@bayyinah"
+name = "Bayyinah Institute"
+speaker = "Nouman Ali Khan"
+permission = "PENDING"   # e.g. "GRANTED 2026-12-01 by email from ..."
+
+# [[channels]]
+# handle = "@yaqeeninstitute"
+# name = "Yaqeen Institute"
+# speaker = "Various"
+# permission = "PENDING"

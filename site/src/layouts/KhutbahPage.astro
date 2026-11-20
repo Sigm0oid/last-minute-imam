@@ -1,0 +1,57 @@
+---
+import { render } from 'astro:content';
+import Base from './Base.astro';
+import { formatDate } from '../lib/khutbahs';
+
+interface Props {
+  entry: any;
+  slug: string;
+  version: 'full' | 'short';
+  hasShort: boolean;
+}
+const { entry, slug, version, hasShort } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+---
+<Base title={d.title} description={d.summary || d.title}>
+  <article class="khutbah">
+    <header>
+      <p class="card-meta">{formatDate(d.date)} · {d.surah} {d.ayat}</p>
+      <h1>{d.title}</h1>
+      <p class="byline">
+        From a khutbah by {d.speaker} ({d.channel}).
+        <a href={d.videoUrl} rel="noopener" target="_blank">Watch the original</a>
+      </p>
+      <div class="toolbar no-print">
+        <a href={`/khutbah/${slug}/`} class={version === 'full' ? 'active' : ''}>Full version</a>
+        {hasShort && (
+          <a href={`/khutbah/${slug}/short/`} class={version === 'short' ? 'active' : ''}>Short version (~10 min)</a>
+        )}
+        <button type="button" onclick="window.print()">Print</button>
+      </div>
+    </header>
+
+    <div class="script">
+      <Content />
+    </div>
+
+    <aside class="note">
+      This script is written in our own words, following the points of the original talk. Quran
+      text is taken from Quran.com by reference. Please read the Arabic once before you deliver it,
+      and if you spot a mistake, email us.
+    </aside>
+
+    <section class="original no-print">
+      <h2>The original khutbah</h2>
+      <div class="video">
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${d.videoId}`}
+          title={d.videoTitle || d.title}
+          loading="lazy"
+          allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+        ></iframe>
+      </div>
+    </section>
+  </article>
+</Base>

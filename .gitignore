@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.cache/
+build/
+pr_body.md
+changed.txt
+
+# Node / Astro
+node_modules/
+site/dist/
+site/.astro/
+site/.wrangler/
+
+# Secrets
+.env
+.env.*
+.dev.vars

@@ -1,0 +1,14 @@
+# Cloudflare Pages config (used by `wrangler pages deploy` and Pages Functions).
+name = "last-minute-imam"
+pages_build_output_dir = "./dist"
+compatibility_date = "2025-01-01"
+
+# Private bucket that holds the supporter PDFs (pdf/<slug>.pdf, pdf/<slug>.short.pdf).
+[[r2_buckets]]
+binding = "PDFS"
+bucket_name = "last-minute-imam-pdfs"
+
+# Secrets (set them in the Cloudflare dashboard or with `wrangler pages secret put NAME`):
+#   PDF_SIGNING_SECRET           same value as the GitHub secret
+#   LEMONSQUEEZY_WEBHOOK_SECRET  from Lemon Squeezy > Settings > Webhooks
+#   BUTTONDOWN_API_KEY           from Buttondown > Settings > API

@@ -1,0 +1,56 @@
+---
+import '../styles/global.css';
+import { SITE } from '../../site.config.mjs';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title, description = SITE.tagline } = Astro.props;
+const fullTitle = title ? `${title} · ${SITE.name}` : SITE.name;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Sans:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="site-header no-print">
+      <a class="brand" href="/">{SITE.name}</a>
+      <nav>
+        <a href="/">Khutbahs</a>
+        <a href="/about/">About</a>
+        <a href="/support/" class="cta">Support</a>
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="site-footer no-print">
+      <p>
+        Scripts are written in our own words from public khutbahs, with permission from the
+        channels, and always link back to the original talk. Quran text comes from
+        <a href="https://quran.com">Quran.com</a>. Please read the Arabic once before you deliver it.
+      </p>
+      <p>
+        <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a> · <a href="/rss.xml">RSS</a>
+      </p>
+    </footer>
+  </body>
+</html>

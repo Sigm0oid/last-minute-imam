@@ -1,0 +1,17 @@
+---
+import { getCollection } from 'astro:content';
+import KhutbahPage from '../../../layouts/KhutbahPage.astro';
+import { published } from '../../../lib/khutbahs';
+
+export async function getStaticPaths() {
+  const list = await published();
+  const shortIds = new Set((await getCollection('short')).map((s) => s.id));
+  return list.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry, hasShort: shortIds.has(entry.id) },
+  }));
+}
+
+const { entry, hasShort } = Astro.props;
+---
+<KhutbahPage entry={entry} slug={entry.id} version="full" hasShort={hasShort} />

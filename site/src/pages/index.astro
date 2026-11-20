@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import KhutbahCard from '../components/KhutbahCard.astro';
+import Subscribe from '../components/Subscribe.astro';
+import { published } from '../lib/khutbahs';
+import { SITE } from '../../site.config.mjs';
+
+const list = await published();
+const [latest, ...rest] = list;
+---
+<Base>
+  <section class="hero">
+    <h1>{SITE.name}</h1>
+    <p>{SITE.tagline}</p>
+  </section>
+
+  {latest ? (
+    <section>
+      <h2 class="section-title">This week</h2>
+      <KhutbahCard slug={latest.id} data={latest.data} />
+    </section>
+  ) : (
+    <p>No khutbahs yet. The first one is on its way, in sha Allah.</p>
+  )}
+
+  <Subscribe />
+
+  {rest.length > 0 && (
+    <section>
+      <h2 class="section-title">Archive</h2>
+      {rest.map((e) => <KhutbahCard slug={e.id} data={e.data} />)}
+    </section>
+  )}
+</Base>

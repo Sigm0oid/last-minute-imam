@@ -1,0 +1,16 @@
+---
+import { SITE } from '../../site.config.mjs';
+---
+<section class="subscribe no-print">
+  <h2>Get the scripts every Thursday</h2>
+  <p>One short email a week. Free. Unsubscribe any time.</p>
+  <form
+    action={`https://buttondown.com/api/emails/embed-subscribe/${SITE.buttondownUser}`}
+    method="post"
+    target="_blank"
+  >
+    <label class="sr-only" for="bd-email">Email</label>
+    <input id="bd-email" type="email" name="email" placeholder="you@example.com" required />
+    <button type="submit">Subscribe</button>
+  </form>
+</section>

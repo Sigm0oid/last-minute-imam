@@ -1,0 +1,23 @@
+---
+import { formatDate } from '../lib/khutbahs';
+
+interface Props {
+  slug: string;
+  data: {
+    title: string;
+    surah: string;
+    ayat: string;
+    speaker: string;
+    date: Date;
+    summary: string;
+    tags: string[];
+  };
+}
+const { slug, data } = Astro.props;
+---
+<article class="card">
+  <p class="card-meta">{formatDate(data.date)} · {data.surah} {data.ayat}</p>
+  <h2><a href={`/khutbah/${slug}/`}>{data.title.replace(/^Khutbah:\s*/, '')}</a></h2>
+  {data.summary && <p>{data.summary}</p>}
+  <p class="card-meta">From a khutbah by {data.speaker}</p>
+</article>

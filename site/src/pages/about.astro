@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../../site.config.mjs';
+---
+<Base title="About" description={`How ${SITE.name} works`}>
+  <article class="prose">
+    <h1>About {SITE.name}</h1>
+    <p>
+      Many of us get asked to give the Friday khutbah, sometimes on short notice. {SITE.name}
+      gives you a script you can read out loud, made from a recent khutbah by a trusted speaker.
+    </p>
+
+    <h2>How each script is made</h2>
+    <ul>
+      <li>Every week we look at new khutbahs from channels that gave us permission.</li>
+      <li>We write the speaker's points, in the same order, in our own very simple English.</li>
+      <li>The Quran text is never typed by hand or by AI. It is pulled from Quran.com by surah and ayah number.</li>
+      <li>A person reads every script, checks the Arabic and the hadith, then publishes it.</li>
+      <li>Each script has the usual opening, the first khutbah, and the second khutbah with duas.</li>
+      <li>There is a full version and a short version of about 10 minutes.</li>
+    </ul>
+
+    <h2>Credits</h2>
+    <p>
+      All ideas belong to the original speakers. Every script links to the original video. Please
+      watch it and support their work. If you are a speaker or channel and want something changed or
+      removed, email <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.
+    </p>
+
+    <h2>Please check before Friday</h2>
+    <p>
+      We do our best, but we are human. Read the script once before you deliver it, especially the
+      Arabic, and tell us if you find a mistake.
+    </p>
+  </article>
+</Base>
