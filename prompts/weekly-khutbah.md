@@ -48,6 +48,7 @@ This is the talk itself, complete, not a rewrite.
 - Keep the speaker's own words, in order, from start to end. No summarizing, no trimming, no rewording, and no bullet points.
 - Only these cleanups are allowed: punctuation and capital letters, fixing words the captions clearly misheard, removing filler sounds (um, uh) and caption repeats, and removing ads/promos (Step 2).
 - Put every recited ayah and hadith in place, in Arabic script with full tashkeel, cross-checked as in Step 2. Write the reference after each ayah, for example: – آل عمران: 139.
+- Put each ayah or hadith in its own paragraph, with a blank line before and after it, so the site shows it as a separate Arabic block. A short Arabic phrase can stay inside an English sentence.
 - Group the text into paragraphs. Put a short title (`###` heading) every few paragraphs, saying what that part is about. Example: "Half the story is dangerous", "Step two: hold on to the rope together".
 - Layout: front matter, `# Khutbah: <topic>`, then the titled sections. No opening dua, no closing dua, no second khutbah, and no intro or outro of your own.
 
