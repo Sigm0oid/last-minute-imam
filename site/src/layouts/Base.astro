@@ -1,55 +1,113 @@
 ---
 import '../styles/global.css';
+import SeoHead from '../components/SeoHead.astro';
+import SiteJsonLd from '../components/SiteJsonLd.astro';
 import { SITE } from '../../site.config.mjs';
 
 interface Props {
   title?: string;
   description?: string;
+  canonical?: string;
+  image?: string;
+  imageAlt?: string;
+  type?: 'website' | 'article';
+  publishedDate?: Date;
+  noindex?: boolean;
 }
-const { title, description = SITE.tagline } = Astro.props;
-const fullTitle = title ? `${title} · ${SITE.name}` : SITE.name;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+const props = Astro.props;
+
+// Highlight the current section in the nav.
+const path = Astro.url.pathname;
+const section = path.startsWith('/khutbah')
+  ? 'khutbahs'
+  : /^\/(browse|imams|channels|surah)(\/|$)/.test(path)
+    ? 'browse'
+    : path.startsWith('/about')
+      ? 'about'
+      : path.startsWith('/support')
+        ? 'support'
+        : '';
+const nav = [
+  { key: 'khutbahs', href: '/khutbahs/', label: 'Khutbahs' },
+  { key: 'browse', href: '/browse/', label: 'Browse' },
+  { key: 'about', href: '/about/', label: 'About' },
+  { key: 'support', href: '/support/', label: 'Support', cta: true },
+];
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{fullTitle}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
-    <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
+    <SeoHead
+      title={props.title}
+      description={props.description}
+      canonical={props.canonical}
+      image={props.image}
+      imageAlt={props.imageAlt}
+      type={props.type}
+      publishedDate={props.publishedDate}
+      noindex={props.noindex}
+    />
+    <SiteJsonLd />
+    <slot name="head" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Sans:wght@400;600;700&display=swap"
       rel="stylesheet"
     />
+    <!-- Apply the saved reader font size before first paint (set by A-/A+ on khutbah pages). -->
+    <script is:inline>
+      try {
+        var s = localStorage.getItem('lmi-scale');
+        if (s) document.documentElement.style.setProperty('--scale', s);
+      } catch (e) {}
+    </script>
   </head>
   <body>
+    <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header no-print">
-      <a class="brand" href="/">{SITE.name}</a>
-      <nav>
-        <a href="/">Khutbahs</a>
-        <a href="/about/">About</a>
-        <a href="/support/" class="cta">Support</a>
-      </nav>
+      <div class="inner">
+        <a href="/" class="brand" aria-label={`${SITE.name}, home`}>
+          <picture>
+            <source srcset="/logo-lockup-dark.svg" media="(prefers-color-scheme: dark)" />
+            <img src="/logo-lockup.svg" width="198" height="40" alt={SITE.name} />
+          </picture>
+        </a>
+        <nav class="site-nav" aria-label="Main">
+          {nav.map((n) => (
+            <a
+              href={n.href}
+              class={n.cta ? 'cta' : undefined}
+              aria-current={section === n.key ? 'page' : undefined}
+            >
+              {n.label}
+            </a>
+          ))}
+        </nav>
+      </div>
     </header>
-    <main>
+    <main id="main">
       <slot />
     </main>
     <footer class="site-footer no-print">
+      <nav aria-label="Footer">
+        <a href="/khutbahs/">All khutbahs</a>
+        <a href="/imams/">By imam</a>
+        <a href="/channels/">By channel</a>
+        <a href="/surah/">By surah</a>
+        <a href="/rss.xml">RSS</a>
+      </nav>
       <p>
         Scripts are written in our own words from public khutbahs, with permission from the
         channels, and always link back to the original talk. Quran text comes from
         <a href="https://quran.com">Quran.com</a>. Please read the Arabic once before you deliver it.
       </p>
       <p>
-        <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a> · <a href="/rss.xml">RSS</a>
+        This site is powered by AI and the project is open source on
+        <a href="https://github.com/Sigm0oid/last-minute-imam" rel="noopener noreferrer">GitHub</a>.
+        Contact: <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>
       </p>
       <p class="dedication">
         Sadaqah jariyah for my father Mohammad and little angel Omar.

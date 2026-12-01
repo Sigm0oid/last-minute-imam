@@ -1,23 +1,32 @@
 ---
-import { formatDate } from '../lib/khutbahs';
+// One khutbah in a list: title, surah + ayat, speaker, read time.
+import {
+  ayahRef,
+  formatDate,
+  readMinutes,
+  shortTitle,
+  slugify,
+  type Khutbah,
+} from '../lib/khutbahs';
 
 interface Props {
-  slug: string;
-  data: {
-    title: string;
-    surah: string;
-    ayat: string;
-    speaker: string;
-    date: Date;
-    summary: string;
-    tags: string[];
-  };
+  entry: Khutbah;
+  /** Hide the speaker link on an imam's own page. */
+  showSpeaker?: boolean;
+  /** Show the date (used on lists that are not grouped by week). */
+  showDate?: boolean;
 }
-const { slug, data } = Astro.props;
+const { entry, showSpeaker = true, showDate = false } = Astro.props;
+const d = entry.data;
+const mins = readMinutes(entry.body);
 ---
-<article class="card">
-  <p class="card-meta">{formatDate(data.date)} · {data.surah} {data.ayat}</p>
-  <h2><a href={`/khutbah/${slug}/`}>{data.title.replace(/^Khutbah:\s*/, '')}</a></h2>
-  {data.summary && <p>{data.summary}</p>}
-  <p class="card-meta">From a khutbah by {data.speaker}</p>
-</article>
+<li class="row">
+  <h3><a href={`/khutbah/${entry.id}/`}>{shortTitle(d.title)}</a></h3>
+  <p class="meta">
+    {showDate && <><time datetime={d.date.toISOString()}>{formatDate(d.date)}</time><span class="dot" aria-hidden="true">·</span></>}
+    {slugify(d.surah) ? <a href={`/surah/${slugify(d.surah)}/`}>{ayahRef(entry)}</a> : ayahRef(entry)}
+    {showSpeaker && <><span class="dot" aria-hidden="true">·</span><a href={`/imams/${slugify(d.speaker)}/`}>{d.speaker}</a></>}
+    {mins > 0 && <><span class="dot" aria-hidden="true">·</span>~{mins} min</>}
+  </p>
+  {d.summary && <p>{d.summary}</p>}
+</li>

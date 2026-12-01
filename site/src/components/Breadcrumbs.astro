@@ -1,0 +1,21 @@
+---
+// Visible breadcrumb trail. Pages pass the same crumbs to BreadcrumbJsonLd so
+// the structured data matches what people see. The last crumb is the current page.
+import type { Crumb } from '../lib/seo';
+
+interface Props {
+  crumbs: Crumb[];
+}
+const { crumbs } = Astro.props;
+---
+<nav class="breadcrumb no-print" aria-label="Breadcrumb">
+  <ol>
+    {crumbs.map((c, i) =>
+      i === crumbs.length - 1 ? (
+        <li><span aria-current="page">{c.name}</span></li>
+      ) : (
+        <li><a href={c.path}>{c.name}</a></li>
+      ),
+    )}
+  </ol>
+</nav>

@@ -1,0 +1,13 @@
+---
+import FacetIndexPage from '../../layouts/FacetIndexPage.astro';
+import { byChannel, published } from '../../lib/khutbahs';
+
+const facets = byChannel(await published());
+---
+<FacetIndexPage
+  title="Channels"
+  base="/channels/"
+  intro="The channels and institutes whose public khutbahs our scripts are based on."
+  description="Khutbah scripts listed by the source channel of the original khutbah."
+  facets={facets}
+/>

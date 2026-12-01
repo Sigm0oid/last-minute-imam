@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import BreadcrumbJsonLd from '../components/BreadcrumbJsonLd.astro';
+import FacetList from '../components/FacetList.astro';
+import { byChannel, bySpeaker, bySurah, published } from '../lib/khutbahs';
+
+const list = await published();
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Browse', path: '/browse/' },
+];
+---
+<Base title="Browse" description="Find a khutbah script by imam, by source channel or by surah.">
+  <BreadcrumbJsonLd slot="head" crumbs={crumbs} />
+  <Breadcrumbs crumbs={crumbs} />
+  <header class="page-head">
+    <h1>Browse</h1>
+    <p>Find a khutbah by week, imam, channel or surah.</p>
+  </header>
+
+  <h2 class="section-title">By week</h2>
+  <p><a href="/khutbahs/">All {list.length} khutbahs, grouped by Jumu'ah →</a></p>
+
+  <h2 class="section-title"><a href="/imams/">By imam</a></h2>
+  <FacetList facets={bySpeaker(list)} base="/imams/" />
+
+  <h2 class="section-title"><a href="/channels/">By channel</a></h2>
+  <FacetList facets={byChannel(list)} base="/channels/" />
+
+  <h2 class="section-title"><a href="/surah/">By surah</a></h2>
+  <FacetList facets={bySurah(list)} base="/surah/" />
+</Base>
