@@ -1,0 +1,12 @@
+---
+// BreadcrumbList JSON-LD for list pages (e.g. Home > Imams > <name>).
+import JsonLd from './JsonLd.astro';
+import { breadcrumbList, type Crumb } from '../lib/seo';
+
+interface Props {
+  /** Root-relative paths, in order, starting with { name: 'Home', path: '/' }. */
+  crumbs: Crumb[];
+}
+const { crumbs } = Astro.props;
+---
+<JsonLd data={{ '@context': 'https://schema.org', ...breadcrumbList(crumbs, Astro.site) }} />

@@ -1,0 +1,8 @@
+---
+// WebSite + Organization JSON-LD. Put once per page, in <head> (Base.astro).
+import JsonLd from './JsonLd.astro';
+import { graph, organization, website } from '../lib/seo';
+
+const site = Astro.site;
+---
+<JsonLd data={graph([website(site), organization(site)])} />

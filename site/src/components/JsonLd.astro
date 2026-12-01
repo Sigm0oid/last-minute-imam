@@ -1,0 +1,10 @@
+---
+// Emits one <script type="application/ld+json">. `<` is escaped so text from
+// front matter can never close the script tag early.
+interface Props {
+  data: unknown;
+}
+const { data } = Astro.props;
+const json = JSON.stringify(data).replace(/</g, '\\u003c');
+---
+<script type="application/ld+json" is:inline set:html={json} />
