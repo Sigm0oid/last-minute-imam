@@ -38,7 +38,6 @@ class Config:
   title_include: str
   title_exclude: str
   quran_script: str
-  pdf_link_days: int
   channels: list[Channel]
   every_n_weeks: int = 1
 
@@ -57,7 +56,6 @@ def load_config(path: pathlib.Path | None = None) -> Config:
       title_include=p.get("title_include", r"(?i)\bkh?[uo]tbah?\b"),
       title_exclude=p.get("title_exclude", ""),
       quran_script=p.get("quran_script", "imlaei"),
-      pdf_link_days=int(raw.get("newsletter", {}).get("pdf_link_days", 14)),
       channels=[Channel(**c) for c in raw.get("channels", [])],
       every_n_weeks=max(1, int(p.get("every_n_weeks", 1))),
   )

@@ -26,10 +26,6 @@ title_exclude = '(?i)\b(highlights?|shorts?|clip|trailer)\b'
 # or "uthmani" (mushaf spelling).
 quran_script = "imlaei"
 
-[newsletter]
-# Signed PDF links in the supporters email stay valid this many days.
-pdf_link_days = 14
-
 # One block per channel. The pipeline only drafts from channels whose
 # permission starts with "GRANTED". Keep the email proof somewhere safe.
 [[channels]]

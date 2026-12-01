@@ -52,8 +52,6 @@ Assalamu alaikum,
 
 Thank you for becoming a supporter. Your support keeps the scripts free for everyone else, and it helps me add more speakers.
 
-From this Thursday, your email will include print-ready PDFs of the full and short versions. The PDF links work for 14 days, so download them if you want to keep them.
-
 You can manage or cancel your subscription any time here: <Lemon Squeezy customer portal link>
 
 If there's a topic you'd like for an upcoming Jumu'ah, reply and tell me.
@@ -68,14 +66,11 @@ Hamza
 
 Assalamu alaikum,
 
-JazakumAllahu khayran for joining the Masjid plan. To set up your PDFs, please reply with:
+JazakumAllahu khayran for joining the Masjid plan. To set up your account, please reply with:
 
-1. The masjid name as you want it shown on the PDF.
-2. Your opening and closing duas, if they're different from ours.
-3. The emails of up to 5 khateebs who should get the Thursday email.
-4. Any language you'd like a translation in (French, Arabic, Urdu...).
-
-Once I have these, your custom PDFs start from the next Thursday, in sha Allah.
+1. Your opening and closing duas, if they're different from ours.
+2. The emails of up to 5 khateebs who should get the Thursday email.
+3. Any topics or languages you'd like us to prioritize.
 
 Hamza
 
@@ -94,8 +89,6 @@ Here are this week's khutbah scripts, ready for Friday.
 **Khutbah: <topic> (<surah> <ayat>)**
 <one-line summary>
 From a khutbah by <speaker>. [Read it on the site](<link>)
-
-*(Supporters version adds: PDF: full version · short version)*
 
 Please read the Arabic once before you deliver it.
 

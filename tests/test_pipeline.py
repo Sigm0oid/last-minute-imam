@@ -7,7 +7,6 @@ from pipeline import assemble
 from pipeline import config as cfg
 from pipeline import lint
 from pipeline import run_weekly
-from pipeline import signing
 from pipeline import youtube
 
 INCLUDE = r"(?i)\bkh?[uo]tbah?\b"
@@ -75,20 +74,6 @@ class LintTest(unittest.TestCase):
     sections += [{"subtitle": f"Part {i}", "bullets": ["a", "b", "c", "d", "e"]} for i in range(7)]
     d = {"sections": sections, "short_sections": sections}
     self.assertEqual(lint.lint(d), [])
-
-
-class SigningTest(unittest.TestCase):
-
-  def test_known_vector(self):
-    # The Cloudflare function must produce the same value (see site/functions/api/pdf/[slug].ts).
-    self.assertEqual(signing.sign("pdf/a.pdf", 1700000000, "secret"),
-                     signing.sign("pdf/a.pdf", 1700000000, "secret"))
-    self.assertEqual(len(signing.sign("pdf/a.pdf", 1, "s")), 64)
-
-  def test_url(self):
-    url = signing.pdf_url("https://x.org/", "slug", "short", 14, "s", now=0)
-    self.assertTrue(url.startswith("https://x.org/api/pdf/slug?exp=1209600&sig="))
-    self.assertTrue(url.endswith("&v=short"))
 
 
 class ConfigTest(unittest.TestCase):

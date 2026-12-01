@@ -9,11 +9,6 @@ on:
       - "pipeline/**"
       - ".github/workflows/deploy.yml"
   workflow_dispatch:
-    inputs:
-      all_pdfs:
-        description: "Rebuild every PDF (not only the new ones)"
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -30,37 +25,10 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       CF_PAGES_PROJECT: ${{ vars.CF_PAGES_PROJECT || 'last-minute-imam' }}
-      R2_BUCKET: ${{ vars.R2_BUCKET || 'last-minute-imam-pdfs' }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 2
-
-      - name: Which khutbahs are new or changed?
-        run: |
-          if [ "${{ inputs.all_pdfs }}" = "true" ]; then
-            ls content/khutbahs/*.md 2>/dev/null > changed.txt || true
-          else
-            git diff --name-only HEAD~1 HEAD -- content/khutbahs content/short \
-              | sed 's#content/short/#content/khutbahs/#' | sort -u > changed.txt || true
-          fi
-          echo "Changed:"; cat changed.txt
-
-      - name: System packages for PDFs (fonts + pango)
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq fonts-hosny-amiri fonts-noto-core libpango-1.0-0 libpangoft2-1.0-0
-
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-          cache: pip
-          cache-dependency-path: pipeline/requirements.txt
-
-      - run: pip install -r pipeline/requirements.txt
-
-      - name: Build PDFs
-        run: python -m pipeline.make_pdfs --out build/pdf --changed changed.txt
 
       - uses: actions/setup-node@v7
         with:
@@ -72,19 +40,6 @@ jobs:
           npm install --no-audit --no-fund
           npm run build
 
-      - name: Upload PDFs to R2 (private)
-        working-directory: site
-        run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "::warning::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not set — skipping R2 PDF upload."
-            exit 0
-          fi
-          shopt -s nullglob
-          for f in ../build/pdf/*.pdf; do
-            npx wrangler r2 object put "$R2_BUCKET/pdf/$(basename "$f")" \
-              --file "$f" --content-type application/pdf --remote
-          done
-
       - name: Deploy to Cloudflare Pages
         working-directory: site
         run: |
@@ -92,12 +47,20 @@ jobs:
             echo "::warning::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not set — skipping Cloudflare Pages deploy."
             exit 0
           fi
+          npx wrangler pages project create "$CF_PAGES_PROJECT" --production-branch main 2>/dev/null || true
           npx wrangler pages deploy dist --project-name "$CF_PAGES_PROJECT" --branch main
 
-      - name: Newsletter drafts (Buttondown)
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+
+      - run: pip install -r pipeline/requirements.txt
+
+      - name: Newsletter draft (Buttondown)
         env:
           BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
-          PDF_SIGNING_SECRET: ${{ secrets.PDF_SIGNING_SECRET }}
         run: |
           # Only for newly added khutbahs, not edits.
           git diff --name-only --diff-filter=A HEAD~1 HEAD -- content/khutbahs > new.txt || true
