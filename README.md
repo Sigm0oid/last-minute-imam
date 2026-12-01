@@ -79,12 +79,14 @@ Check that the R2 binding `PDFS` (from `site/wrangler.toml`) shows up under Sett
 
 ## Weekly flow
 
-1. **Wednesday 22:00 UTC**: `weekly.yml` runs. If something is new, you get a draft PR named "Khutbah drafts: ...".
-2. **You review**: the PR description lists hinted Arabic, hadith to verify, Quran fragments it couldn't match, and style warnings. Edit the markdown right in the PR if you need to.
+1. **Wednesday 22:00 UTC, every two weeks**: `weekly.yml` fires every Wednesday, but with `every_n_weeks = 2` in `config.toml` scheduled runs only work on even ISO weeks. Set it to 1 for every week. If something is new, you get a draft PR named "Khutbah drafts: ...".
+2. **You review**: the PR description lists hinted Arabic, hadith to verify, Quran references and spelling it fixed, Arabic it couldn't match, and style warnings. Edit the markdown right in the PR if you need to.
 3. **Merge**: `deploy.yml` builds the PDFs, uploads them to R2, deploys the site, and creates two Buttondown drafts: public, and supporters with signed PDF links.
 4. **Thursday**: in Buttondown, send the public draft to everyone and the supporters draft to the `supporter` + `masjid` tags.
 
-Run it by hand: Actions > Weekly khutbah drafts > Run workflow (you can give a video ID).
+Run it by hand: Actions > Weekly khutbah drafts > Run workflow (you can give a video ID). Manual runs ignore `every_n_weeks`.
+
+If one video fails (private, too long, quota), the others still get drafted and the failed one is retried next run. The job only fails, and GitHub emails you, when nothing could be drafted.
 
 If you close a PR without merging, its video IDs aren't saved in `data/done.json`, so they come back next week. To skip a video for good, add its ID to `data/done.json` by hand.
 
@@ -110,11 +112,15 @@ If YouTube URL input ever fails for a video, pass your own transcript: `--transc
 
 ## How the Quran text stays correct
 
-The prompt forbids the model from typing ayat. It writes `{{quran:2:204-208}}` for full ayat or `{{quran:2:204|وَهُوَ أَلَدُّ الْخِصَامِ}}` for a phrase. [pipeline/quran.py](pipeline/quran.py) then:
+The prompt forbids the model from typing ayat. It writes `{{quran:2:204-208~وَمِنَ النَّاسِ مَن}}` for full ayat (the words after `~` are the start of the first ayah) or `{{quran:2:204|وَهُوَ أَلَدُّ الْخِصَامِ}}` for a phrase. [pipeline/quran.py](pipeline/quran.py) then:
 
 - checks the surah and ayah numbers against the 114-surah table (6236 ayat),
 - pulls the exact text from the Quran.com API (`imlaei` or `uthmani`, set in `config.toml`) and adds `– البقرة: 204-208`,
-- for phrases, finds the phrase inside the real ayah, ignoring harakat, and swaps in the verified spelling. If it can't find it, it keeps the model's text and flags it in the PR.
+- for full ayat, checks the first ayah really starts with the words after `~`. If the number is off, it moves the range to the right ayah,
+- for phrases, finds the phrase inside the real ayah, ignoring harakat, and swaps in the verified spelling. Small slips (a missing letter or hamza) are matched word by word. If the phrase is in another ayah, it searches the nearby ayat, the whole surah and the other surahs of the talk, and fixes the reference,
+- Arabic the model typed directly, outside a placeholder, is searched the same way and swapped for the verified text. Honorifics like صلى الله عليه وسلم and runs under 3 words are left alone.
+
+Every fix is listed in the PR, so you can see what changed. Anything it still can't match keeps the model's text and is flagged.
 
 Hadith can't be checked automatically. They're marked and listed in the PR for you to verify on sunnah.com.
 

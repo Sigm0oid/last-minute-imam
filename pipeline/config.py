@@ -40,6 +40,7 @@ class Config:
   quran_script: str
   pdf_link_days: int
   channels: list[Channel]
+  every_n_weeks: int = 1
 
 
 def load_config(path: pathlib.Path | None = None) -> Config:
@@ -58,6 +59,7 @@ def load_config(path: pathlib.Path | None = None) -> Config:
       quran_script=p.get("quran_script", "imlaei"),
       pdf_link_days=int(raw.get("newsletter", {}).get("pdf_link_days", 14)),
       channels=[Channel(**c) for c in raw.get("channels", [])],
+      every_n_weeks=max(1, int(p.get("every_n_weeks", 1))),
   )
 
 

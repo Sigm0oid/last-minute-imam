@@ -1,9 +1,12 @@
 import datetime
+import os
 import unittest
+from unittest import mock
 
 from pipeline import assemble
 from pipeline import config as cfg
 from pipeline import lint
+from pipeline import run_weekly
 from pipeline import signing
 from pipeline import youtube
 
@@ -65,7 +68,6 @@ class LintTest(unittest.TestCase):
     msgs = "\n".join(lint.lint(d))
     self.assertIn("The ayah", msgs)
     self.assertIn("promo", msgs)
-    self.assertIn("Arabic typed by the model", msgs)
 
   def test_placeholder_arabic_is_fine(self):
     sections = [{"subtitle": "The ayah",
@@ -94,8 +96,26 @@ class ConfigTest(unittest.TestCase):
   def test_repo_config_loads(self):
     conf = cfg.load_config()
     self.assertTrue(conf.channels)
+    self.assertGreaterEqual(conf.every_n_weeks, 1)
     self.assertFalse(cfg.Channel("h", "n", "s", "PENDING").granted)
     self.assertTrue(cfg.Channel("h", "n", "s", "granted 2026-12-01").granted)
+
+
+class CadenceTest(unittest.TestCase):
+
+  def _conf(self, n):
+    conf = cfg.load_config()
+    conf.every_n_weeks = n
+    return conf
+
+  def test_every_two_weeks_only_on_schedule(self):
+    odd, even = datetime.date(2026, 11, 30), datetime.date(2026, 12, 7)  # ISO weeks 49, 50
+    with mock.patch.dict(os.environ, {"GITHUB_EVENT_NAME": "schedule"}):
+      self.assertTrue(run_weekly.off_week(self._conf(2), odd))
+      self.assertFalse(run_weekly.off_week(self._conf(2), even))
+      self.assertFalse(run_weekly.off_week(self._conf(1), odd))
+    with mock.patch.dict(os.environ, {"GITHUB_EVENT_NAME": "workflow_dispatch"}):
+      self.assertFalse(run_weekly.off_week(self._conf(2), odd))
 
 
 if __name__ == "__main__":

@@ -41,8 +41,9 @@ def lint(draft: dict) -> list[str]:
           msgs.append(f"[{label}] ERROR promo text: {b[:80]}")
         for w in set(m.group(0) for m in HARD_WORDS.finditer(plain)):
           msgs.append(f"[{label}] hard word {w!r}: {b[:60]}...")
-        if quran.ARABIC_RE.search(plain) and "[[hadith]]" not in b:
-          msgs.append(f"[{label}] Arabic typed by the model (not a placeholder), please check: {plain.strip()[:100]}")
+        # Arabic typed outside a placeholder is cross-checked against the Quran
+        # later (quran.verify_typed_arabic), which reports what it fixed or
+        # couldn't find, so lint doesn't flag it here.
   total = sum(len(s["bullets"]) for s in draft.get("short_sections") or [])
   if total and not 25 <= total <= 60:
     msgs.append(f"[short] {total} bullets, aim for 40-50")

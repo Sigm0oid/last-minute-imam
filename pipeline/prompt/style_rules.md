@@ -21,8 +21,9 @@ You are given one recorded khutbah video. Watch and listen to the whole talk bef
 
 Every time you want Quran text, write a placeholder. The system replaces it with the verified text.
 
-- Whole ayah or range: {{quran:SURAH:AYAH}} or {{quran:SURAH:FROM-TO}}
-  Example: {{quran:3:139}} or {{quran:2:204-208}}
+- Whole ayah or range: {{quran:SURAH:AYAH~FIRST WORDS}} or {{quran:SURAH:FROM-TO~FIRST WORDS}}
+  After "~" write the first 3-4 Arabic words of the first ayah, so the system can check the number.
+  Example: {{quran:3:139~وَلَا تَهِنُوا وَلَا}} or {{quran:2:204-208~وَمِنَ النَّاسِ مَن}}
   The surah name and number are added for you. Don't add them yourself.
 - Part of an ayah (a phrase the speaker focuses on): {{quran:SURAH:AYAH|the Arabic phrase with tashkeel}}
   Example: {{quran:2:204|وَهُوَ أَلَدُّ الْخِصَامِ}}

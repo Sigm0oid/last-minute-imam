@@ -13,6 +13,9 @@ model = "gemini-2.5-pro"
 media_resolution = "low"
 # Max new khutbahs drafted per weekly run.
 max_new_per_run = 3
+# The cron fires every week. With 2, scheduled runs only work on even ISO
+# weeks (every two weeks). Manual "Run workflow" always works.
+every_n_weeks = 2
 # How many recent uploads to scan per channel.
 lookback = 50
 # Title must match this (khutbah, khutba, khotba, khotbah, hutba...).

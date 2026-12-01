@@ -2,7 +2,7 @@ name: Weekly khutbah drafts
 
 on:
   schedule:
-    - cron: "0 22 * * 3"   # Wednesdays 22:00 UTC
+    - cron: "0 22 * * 3"   # Wednesdays 22:00 UTC; every_n_weeks in config.toml skips off weeks
   workflow_dispatch:
     inputs:
       video_id:

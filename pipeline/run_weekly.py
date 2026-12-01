@@ -50,16 +50,33 @@ def channel_for(conf: cfg.Config, video: youtube.Video) -> cfg.Channel:
   return cfg.Channel(handle="", name=video.channel_title or "Unknown", speaker="Unknown")
 
 
-def fill_sections(sections: list[dict], source) -> tuple[list[dict], list[str]]:
+def fill_sections(sections: list[dict], source, surahs: list[int] = (),
+                  hadith: list[str] = ()) -> tuple[list[dict], list[str]]:
+  """Cross-checks typed Arabic, then fills Quran placeholders.
+
+  Hadith bullets skip the typed-Arabic check: they are not Quran, a human
+  verifies them from the PR checklist.
+  """
   out, problems = [], []
+  skip = set(hadith)
   for s in sections:
     bullets = []
     for b in s["bullets"]:
-      text, probs = quran.fill(b, source)
+      if b not in skip:
+        b, probs = quran.verify_typed_arabic(b, source, surahs)
+        problems += probs
+      text, probs = quran.fill(b, source, surahs)
       bullets.append(text)
       problems += probs
     out.append({"subtitle": s["subtitle"], "bullets": bullets})
   return out, problems
+
+
+def off_week(conf: cfg.Config, today: datetime.date) -> bool:
+  """True when a scheduled run should skip because of every_n_weeks."""
+  if conf.every_n_weeks <= 1 or os.environ.get("GITHUB_EVENT_NAME") != "schedule":
+    return False
+  return today.isocalendar().week % conf.every_n_weeks != 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -83,6 +100,13 @@ def main(argv: list[str] | None = None) -> int:
   report: list[str] = ["## Latest khutbahs found", ""]
   log = lambda s: (report.append(s), print(s))  # noqa: E731
 
+  today = datetime.date.today()
+  if not args.video_id and off_week(conf, today):
+    log(f"Off week (runs every {conf.every_n_weeks} weeks, this is ISO week "
+        f"{today.isocalendar().week}). Nothing to do.")
+    _write_outputs(args.out, report, [], 0)
+    return 0
+
   if args.video_id:
     vids = youtube.video_details([args.video_id], yt_key)
     if not vids:
@@ -102,23 +126,32 @@ def main(argv: list[str] | None = None) -> int:
   from pipeline import draft as draft_mod  # pylint: disable=g-import-not-at-top
 
   source = quran.QuranComSource(conf.quran_script, cfg.CACHE_DIR)
-  today = datetime.date.today()
   titles = []
+  failed = []
   transcript = args.transcript.read_text(encoding="utf-8") if args.transcript else None
 
   for ch, video in candidates:
     report += ["", f"## {video.title}", "", f"Video: {video.url}", ""]
     print(f"Drafting {video.video_id} {video.title} ...")
-    d = draft_mod.generate(
-        video_url=video.url, video_title=video.title, speaker=ch.speaker, model=conf.model,
-        media_resolution=conf.media_resolution, transcript=transcript,
-    )
+    try:
+      d = draft_mod.generate(
+          video_url=video.url, video_title=video.title, speaker=ch.speaker, model=conf.model,
+          media_resolution=conf.media_resolution, transcript=transcript,
+      )
+    except Exception as e:  # pylint: disable=broad-except
+      # One bad video (private, too long, quota) must not lose the others.
+      # It is not added to done.json, so the next run tries it again.
+      report += [f"**Failed, will retry next run:** {e}"]
+      print(f"  failed: {e}", file=sys.stderr)
+      failed.append(video.video_id)
+      continue
     warnings = lint_mod.lint(d)
+    surahs = quran.surahs_in(d)
 
     full, hadith_full = assemble.strip_hadith_marks(d["sections"])
     short, hadith_short = assemble.strip_hadith_marks(d.get("short_sections") or [])
-    full, probs_full = fill_sections(full, source)
-    short, probs_short = fill_sections(short, source)
+    full, probs_full = fill_sections(full, source, surahs, hadith_full)
+    short, probs_short = fill_sections(short, source, surahs, hadith_short)
 
     slug = assemble.make_slug(today, d["topic"])
     cfg.CONTENT_FULL.mkdir(parents=True, exist_ok=True)
@@ -156,7 +189,8 @@ def main(argv: list[str] | None = None) -> int:
 
   cfg.save_done(done)
   _write_outputs(args.out, report, titles, len(titles))
-  return 0
+  # Fail the job (GitHub emails you) only when nothing at all could be drafted.
+  return 1 if failed and not titles else 0
 
 
 def _write_outputs(out: pathlib.Path, report: list[str], titles: list[str], count: int) -> None:

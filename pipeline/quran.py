@@ -7,17 +7,33 @@ for the exact text from the Quran.com API:
   {{quran:2:255}}                   -> full ayah 255 + " – البقرة: 255"
   {{quran:2:204|وَهُوَ أَلَدُّ الْخِصَامِ}} -> that exact fragment, taken from the
                                        verified ayah text (no reference added)
+  {{quran:2:204-208~وَمِنَ النَّاسِ مَن}}  -> like {{quran:2:204-208}}, but first checks
+                                       that ayah 204 starts with those words and
+                                       shifts the range if the number was off
 
-If a fragment can't be found in the ayah, the model's text is kept and the run
-reports a problem so you see it in the pull request.
+Cross-validation on top of that:
+
+  - A fragment with small spelling slips (missing hamza, shadda, a letter) is
+    matched word by word and replaced with the real words.
+  - A fragment quoted with the wrong ayah number is searched in the nearby
+    ayat, then the whole surah, then the other surahs of the talk, and the
+    reference is fixed.
+  - Arabic the model typed directly (outside a placeholder) is searched the
+    same way and swapped for the verified text (verify_typed_arabic).
+
+Every fix is reported so you see it in the pull request. Anything that still
+can't be matched keeps the model's text and is flagged.
 """
 
 from __future__ import annotations
 
+import dataclasses
+import difflib
+import functools
 import json
 import pathlib
 import re
-from typing import Protocol
+from typing import Iterable, Protocol
 
 # fmt: off
 SURAH_NAMES_AR = [
@@ -46,7 +62,7 @@ AYAH_COUNTS = [
 # fmt: on
 
 PLACEHOLDER_RE = re.compile(
-    r"\{\{\s*quran\s*:\s*(\d{1,3})\s*:\s*(\d{1,3})\s*(?:-\s*(\d{1,3}))?\s*(?:\|([^}]*))?\}\}"
+    r"\{\{\s*quran\s*:\s*(\d{1,3})\s*:\s*(\d{1,3})\s*(?:-\s*(\d{1,3}))?\s*(?:\|([^}~]*))?\s*(?:~([^}]*))?\}\}"
 )
 
 # Harakat, Quranic annotation marks, superscript alef, tatweel.
@@ -121,35 +137,289 @@ def find_fragment(verse: str, fragment: str) -> str | None:
   return verse[start:end].strip()
 
 
-def fill(text: str, source: AyahSource) -> tuple[str, list[str]]:
-  """Replaces every quran placeholder in text. Returns (text, problems)."""
+def label(surah: int, start: int, end: int | None = None) -> str:
+  end = start if end is None else end
+  ayat = str(start) if start == end else f"{start}-{end}"
+  return f"{SURAH_NAMES_AR[surah - 1]} {ayat} ({surah}:{ayat})"
+
+
+# ---------------------------------------------------------------------------
+# Fuzzy, word-level matching. The model often drops a hamza, a shadda or a
+# letter, or quotes the right words with the wrong ayah number. These helpers
+# find the closest real Quran words so we can fix the text and the reference.
+# ---------------------------------------------------------------------------
+
+# A fragment must look at least this much like the real words to be swapped.
+FUZZY_MIN = 0.85
+
+
+@functools.lru_cache(maxsize=20000)
+def _words(text: str) -> tuple[tuple[str, str], ...]:
+  """Splits text into (original word, normalized word), dropping pure marks like ۚ ۗ ۝."""
+  out = []
+  for w in text.split():
+    n = normalize(w)
+    if n:
+      out.append((w, n))
+  return tuple(out)
+
+
+def _worth_trying(words: tuple[tuple[str, str], ...], frag_norm: list[str]) -> bool:
+  """Cheap filter: at least half the fragment's words must appear exactly."""
+  have = {n for _, n in words}
+  hits = sum(1 for w in frag_norm if w in have)
+  return hits * 2 >= len(frag_norm)
+
+
+def _best_window(words, frag_norm: list[str]) -> tuple[float, int, int]:
+  """Returns (score, start, end) of the window of words that best matches frag_norm."""
+  if not words or not frag_norm:
+    return 0.0, 0, 0
+  target = " ".join(frag_norm)
+  n = len(frag_norm)
+  best = (0.0, 0, 0)
+  sm = difflib.SequenceMatcher(autojunk=False)
+  sm.set_seq2(target)
+  # Only try windows lined up with a word that matches exactly (give or take
+  # one word), instead of every position in the ayah.
+  starts = set()
+  for k, fw in enumerate(frag_norm):
+    for p, (_, vw) in enumerate(words):
+      if vw == fw:
+        starts.update((p - k - 1, p - k, p - k + 1))
+  starts = sorted(s for s in starts if 0 <= s < len(words))
+  for size in {max(1, n - 1), n, n + 1}:
+    for i in starts:
+      cand = " ".join(w[1] for w in words[i:i + size])
+      sm.set_seq1(cand)
+      if sm.real_quick_ratio() <= best[0] or sm.quick_ratio() <= best[0]:
+        continue
+      r = sm.ratio()
+      if r > best[0]:
+        best = (r, i, min(i + size, len(words)))
+  return best
+
+
+def match_fragment(verse: str, fragment: str) -> tuple[str, float] | None:
+  """Like find_fragment, but tolerates small spelling mistakes.
+
+  Returns (verified words from the verse, similarity 0..1), or None.
+  """
+  exact = find_fragment(verse, fragment)
+  if exact is not None:
+    return exact, 1.0
+  frag_norm = [n for _, n in _words(fragment)]
+  if not frag_norm:
+    return None
+  words = _words(verse)
+  if not _worth_trying(words, frag_norm):
+    return None
+  score, i, j = _best_window(words, frag_norm)
+  # Very short fragments must be (almost) exact, or we'd match random words.
+  need = FUZZY_MIN if len(frag_norm) >= 3 else 0.95
+  if score < need:
+    return None
+  return " ".join(w[0] for w in words[i:j]), score
+
+
+@dataclasses.dataclass
+class Hit:
+  surah: int
+  ayah: int
+  text: str      # verified words
+  score: float   # 1.0 = exact after removing tashkeel
+
+
+def _surah_verses(source: AyahSource, surah: int) -> dict[int, str]:
+  verses = getattr(source, "verses", None)
+  if verses:
+    return verses(surah)
+  out = {}
+  for a in range(1, AYAH_COUNTS[surah - 1] + 1):
+    try:
+      out[a] = source.ayah(surah, a)
+    except Exception:  # pylint: disable=broad-except
+      continue
+  return out
+
+
+def locate(fragment: str, source: AyahSource, surahs: Iterable[int],
+           near: tuple[int, int] | None = None) -> Hit | None:
+  """Finds where fragment really is.
+
+  Looks first at the ayat around `near` (surah, ayah), then in every ayah of
+  `surahs`. Ayat are searched one by one and in pairs, so a phrase that runs
+  over an ayah break is found too.
+  """
+  best: Hit | None = None
+  order: list[tuple[int, list[int]]] = []
+  if near:
+    s, a = near
+    order.append((s, [x for x in range(a - 3, a + 4) if 1 <= x <= AYAH_COUNTS[s - 1]]))
+  for s in dict.fromkeys(surahs):
+    if 1 <= s <= 114:
+      order.append((s, list(range(1, AYAH_COUNTS[s - 1] + 1))))
+  seen = set()
+  for s, ayat in order:
+    try:
+      verses = _surah_verses(source, s)
+    except Exception:  # pylint: disable=broad-except
+      continue
+    ayat = [a for a in ayat if (s, a) not in seen and a in verses]
+    seen.update((s, a) for a in ayat)
+    # Single ayat first. Pairs only for phrases that run over an ayah break;
+    # a pair hit is credited to the ayah where the phrase starts.
+    for pairs in (False, True):
+      for a in ayat:
+        if pairs and a + 1 not in verses:
+          continue
+        text = verses[a] + " " + verses[a + 1] if pairs else verses[a]
+        m = match_fragment(text, fragment)
+        if m and (best is None or m[1] > best.score):
+          best = Hit(s, a, m[0], m[1])
+          if best.score == 1.0:
+            return best
+      if best and best.score >= 0.95:
+        return best
+  return best
+
+
+def fill(text: str, source: AyahSource, search_surahs: Iterable[int] = ()) -> tuple[str, list[str]]:
+  """Replaces every quran placeholder in text. Returns (text, notes).
+
+  Notes are things a human should look at: fixed references, fixed spelling,
+  and Arabic we could not verify.
+  """
   problems: list[str] = []
+  search_surahs = list(search_surahs)
 
   def _sub(m: re.Match) -> str:
     surah, start = int(m.group(1)), int(m.group(2))
     end = int(m.group(3)) if m.group(3) else start
     frag = (m.group(4) or "").strip()
+    check = (m.group(5) or "").strip()
+    if not 1 <= surah <= 114:
+      problems.append(f"Invalid Quran reference {m.group(0)}: surah {surah} does not exist")
+      return frag or check or m.group(0)
     err = validate_ref(surah, start, end)
-    if err:
+    if err and not frag:
       problems.append(f"Invalid Quran reference {m.group(0)}: {err}")
-      return frag or m.group(0)
+      return check or m.group(0)
+    asked = label(surah, start, end)
+    if frag:
+      try:
+        verses = [source.ayah(surah, a) for a in range(start, end + 1)] if not err else []
+      except Exception as e:  # pylint: disable=broad-except
+        problems.append(f"Could not fetch {surah}:{start}-{end}: {e}")
+        return frag
+      found = match_fragment(" ".join(verses), frag) if verses else None
+      if found and found[1] == 1.0:
+        return found[0]
+      hit = locate(frag, source, [surah] + search_surahs, near=None if err else (surah, start))
+      if hit and (found is None or hit.score > found[1]):
+        inside = hit.surah == surah and start <= hit.ayah <= end and not err
+        if not inside:
+          problems.append(f"Fixed reference: the words are in {label(hit.surah, hit.ayah)}, "
+                          f"not {asked}: {hit.text}")
+        else:
+          problems.append(f"Fixed spelling in {label(hit.surah, hit.ayah)}: model wrote {frag!r}")
+        return hit.text
+      if found:
+        problems.append(f"Fixed spelling in {asked}: model wrote {frag!r}")
+        return found[0]
+      problems.append(f"Fragment not found in the Quran near {asked}, "
+                      f"kept the model's Arabic, please check: {frag}")
+      return frag
+    if check:
+      # The model gave the first words of the first ayah. Make sure the numbers
+      # point at those words; if not, shift the range to where they really are.
+      first = source.ayah(surah, start)
+      got = match_fragment(first, check)
+      if not got or got[1] < 0.95:
+        hit = locate(check, source, [surah] + search_surahs, near=(surah, start))
+        if hit and hit.score >= FUZZY_MIN:
+          old = label(surah, start, end)
+          surah, start, end = hit.surah, hit.ayah, hit.ayah + (end - start)
+          end = min(end, AYAH_COUNTS[surah - 1])
+          problems.append(f"Fixed reference: {old} -> {label(surah, start, end)} "
+                          f"(the ayah that starts with {check!r})")
+        else:
+          problems.append(f"Could not confirm {label(surah, start, end)} starts with {check!r}, "
+                          f"please check the reference")
     try:
       verses = [source.ayah(surah, a) for a in range(start, end + 1)]
     except Exception as e:  # pylint: disable=broad-except
       problems.append(f"Could not fetch {surah}:{start}-{end}: {e}")
-      return frag or m.group(0)
-    if frag:
-      found = find_fragment(" ".join(verses), frag)
-      if found is None:
-        problems.append(
-            f"Fragment not found in {SURAH_NAMES_AR[surah - 1]} {start}-{end}, "
-            f"kept the model's Arabic, please check: {frag}"
-        )
-        return frag
-      return found
+      return m.group(0)
     return " ۝ ".join(verses) + " " + reference(surah, start, end)
 
   return PLACEHOLDER_RE.sub(_sub, text), problems
+
+
+# Common Arabic phrases that are fine to type and are not Quran quotes.
+_ALLOWED_PHRASES = {
+    normalize(p) for p in (
+        "صلى الله عليه وسلم", "عليه السلام", "عليهم السلام", "رضي الله عنه", "رضي الله عنها",
+        "رضي الله عنهم", "سبحانه وتعالى", "عز وجل", "جل جلاله", "تبارك وتعالى",
+        "الحمد لله", "إن شاء الله", "ما شاء الله", "سبحان الله", "الله أكبر", "جزاكم الله خيرا",
+        "بسم الله الرحمن الرحيم", "أعوذ بالله من الشيطان الرجيم", "لا إله إلا الله",
+    )
+}
+_ARABIC_RUN_RE = re.compile(
+    r"[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+"
+    r"(?:[\s\u060C\u061B:.,()«»\"']+[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+)*"
+)
+# Arabic runs shorter than this are not checked (names, single words, honorifics).
+MIN_CHECK_WORDS = 3
+
+
+def verify_typed_arabic(text: str, source: AyahSource, surahs: Iterable[int]) -> tuple[str, list[str]]:
+  """Cross-checks Arabic the model typed directly (outside placeholders).
+
+  If a run of Arabic words is found in the Quran (in `surahs`), it is swapped
+  for the verified words and noted. If it can't be found, it is left alone and
+  flagged so a human checks it. Call this before fill().
+  """
+  notes: list[str] = []
+  surahs = list(surahs)
+  pieces = []
+  last = 0
+  for m in PLACEHOLDER_RE.finditer(text):
+    pieces.append((text[last:m.start()], True))
+    pieces.append((m.group(0), False))
+    last = m.end()
+  pieces.append((text[last:], True))
+
+  def _check(m: re.Match) -> str:
+    run = m.group(0)
+    norm = normalize(run)
+    if len(norm.split()) < MIN_CHECK_WORDS or norm in _ALLOWED_PHRASES:
+      return run
+    hit = locate(run, source, surahs)
+    if hit and hit.score >= FUZZY_MIN:
+      tag = "" if hit.score == 1.0 else " (spelling fixed)"
+      notes.append(f"Typed Arabic matched {label(hit.surah, hit.ayah)}{tag}, "
+                   f"swapped for the verified text: {hit.text}")
+      return hit.text
+    notes.append(f"Typed Arabic not found in the Quran (searched {len(surahs)} surahs). "
+                 f"If it's an ayah, fix it; if it's a hadith or dua, verify it: {run}")
+    return run
+
+  out = "".join(_ARABIC_RUN_RE.sub(_check, p) if plain else p for p, plain in pieces)
+  return out, notes
+
+
+def surahs_in(draft: dict) -> list[int]:
+  """Every surah the draft mentions in main_ayat, hinted_arabic or placeholders."""
+  found: list[int] = []
+  for ref in draft.get("main_ayat", []):
+    m = re.match(r"\s*(\d{1,3})\s*:", ref)
+    if m:
+      found.append(int(m.group(1)))
+  blob = json.dumps(draft, ensure_ascii=False)
+  found += [int(m.group(1)) for m in PLACEHOLDER_RE.finditer(blob)]
+  found += [int(m.group(1)) for m in re.finditer(r"\b(\d{1,3}):\d{1,3}\b", " ".join(draft.get("hinted_arabic", [])))]
+  return [s for s in dict.fromkeys(found) if 1 <= s <= 114]
 
 
 class QuranComSource:
@@ -195,3 +465,6 @@ class QuranComSource:
 
   def ayah(self, surah: int, ayah: int) -> str:
     return self._load(surah)[ayah]
+
+  def verses(self, surah: int) -> dict[int, str]:
+    return self._load(surah)
