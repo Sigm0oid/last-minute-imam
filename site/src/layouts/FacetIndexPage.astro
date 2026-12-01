@@ -1,0 +1,36 @@
+---
+// Shared layout for /imams/, /channels/, /surah/ (index of one facet).
+import Base from './Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import BreadcrumbJsonLd from '../components/BreadcrumbJsonLd.astro';
+import FacetList from '../components/FacetList.astro';
+import type { Facet } from '../lib/khutbahs';
+
+interface Props {
+  title: string;       // "Imams"
+  base: string;        // "/imams/"
+  intro: string;
+  description: string;
+  facets: Facet[];
+}
+const { title, base, intro, description, facets } = Astro.props;
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: title, path: base },
+];
+---
+<Base title={title} description={description}>
+  <BreadcrumbJsonLd slot="head" crumbs={crumbs} />
+  <Breadcrumbs crumbs={crumbs} />
+  <header class="page-head">
+    <h1>{title}</h1>
+    <p>{intro}</p>
+  </header>
+  {facets.length > 0 ? <FacetList facets={facets} base={base} /> : <p>Nothing here yet.</p>}
+  <p class="browse-links">
+    <a class="chip" href="/khutbahs/">All khutbahs</a>
+    {base !== '/imams/' && <a class="chip" href="/imams/">By imam</a>}
+    {base !== '/channels/' && <a class="chip" href="/channels/">By channel</a>}
+    {base !== '/surah/' && <a class="chip" href="/surah/">By surah</a>}
+  </p>
+</Base>

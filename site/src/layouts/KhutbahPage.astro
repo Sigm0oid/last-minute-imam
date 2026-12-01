@@ -1,35 +1,92 @@
 ---
-import { render } from 'astro:content';
+import { render, type CollectionEntry } from 'astro:content';
 import Base from './Base.astro';
-import { formatDate } from '../lib/khutbahs';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import KhutbahJsonLd from '../components/KhutbahJsonLd.astro';
+import { defaultKhutbahCrumbs } from '../lib/seo';
+import {
+  ayahRef,
+  formatDate,
+  readMinutes,
+  shortTitle,
+  slugify,
+  type Khutbah,
+} from '../lib/khutbahs';
 
 interface Props {
-  entry: any;
+  entry: CollectionEntry<'khutbahs'> | CollectionEntry<'short'>;
   slug: string;
   version: 'full' | 'short';
   hasShort: boolean;
+  /** Newer / older published khutbah (full versions). */
+  prev?: Khutbah;
+  next?: Khutbah;
 }
-const { entry, slug, version, hasShort } = Astro.props;
-const { Content } = await render(entry);
+const { entry, slug, version, hasShort, prev, next } = Astro.props;
+const { Content, headings } = await render(entry);
 const d = entry.data;
+const mins = readMinutes(entry.body);
+// "Jump to section" from the ### headings (ids come from Astro's markdown slugger).
+const sections = headings.filter((h) => h.depth === 3);
+// Same trail for the visible breadcrumb and the JSON-LD:
+// Home > Khutbahs > <title> [> Short version].
+const crumbs = defaultKhutbahCrumbs(d, slug, version).map((c, i) =>
+  i === 2 ? { ...c, name: shortTitle(d.title) } : c,
+);
 ---
-<Base title={d.title} description={d.summary || d.title}>
+<Base
+  title={version === 'short' ? `${d.title} (short)` : d.title}
+  description={d.summary || d.title}
+  type="article"
+  publishedDate={d.date}
+>
+  <KhutbahJsonLd slot="head" data={d} slug={slug} version={version} breadcrumbs={crumbs} />
+
+  <Breadcrumbs crumbs={crumbs} />
+
   <article class="khutbah">
-    <header>
-      <p class="card-meta">{formatDate(d.date)} · {d.surah} {d.ayat}</p>
+    <header class="khutbah-head">
+      <p class="meta">
+        <time datetime={d.date.toISOString()}>{formatDate(d.date)}</time>
+        <span class="dot" aria-hidden="true">·</span>
+        {slugify(d.surah) ? <a href={`/surah/${slugify(d.surah)}/`}>{ayahRef(entry)}</a> : ayahRef(entry)}
+        {mins > 0 && <><span class="dot" aria-hidden="true">·</span>~{mins} min to deliver</>}
+      </p>
       <h1>{d.title}</h1>
       <p class="byline">
-        From a khutbah by {d.speaker} ({d.channel}).
-        <a href={d.videoUrl} rel="noopener" target="_blank">Watch the original</a>
+        Based on a khutbah by <a href={`/imams/${slugify(d.speaker)}/`}>{d.speaker}</a>
+        (<a href={`/channels/${slugify(d.channel)}/`}>{d.channel}</a>).
+        <a href={d.videoUrl} rel="noopener" target="_blank">Watch the original ↗</a>
       </p>
+
       <div class="toolbar no-print">
-        <a href={`/khutbah/${slug}/`} class={version === 'full' ? 'active' : ''}>Full version</a>
+        <a href={`/khutbah/${slug}/`} class="version" aria-current={version === 'full' ? 'page' : undefined}>
+          Full
+        </a>
         {hasShort && (
-          <a href={`/khutbah/${slug}/short/`} class={version === 'short' ? 'active' : ''}>Short version (~10 min)</a>
+          <a href={`/khutbah/${slug}/short/`} class="version" aria-current={version === 'short' ? 'page' : undefined}>
+            Short (~10 min)
+          </a>
         )}
-        <button type="button" onclick="window.print()">Print</button>
+        <span class="spacer"></span>
+        <span class="font-size" role="group" aria-label="Text size">
+          <button type="button" data-scale="-1" aria-label="Smaller text">A−</button>
+          <button type="button" data-scale="1" aria-label="Larger text">A+</button>
+        </span>
+        <button type="button" class="secondary" data-print>Print</button>
       </div>
     </header>
+
+    {sections.length > 1 && (
+      <details class="toc no-print">
+        <summary>Jump to section ({sections.length})</summary>
+        <ol>
+          {sections.map((h) => (
+            <li><a href={`#${h.slug}`}>{h.text}</a></li>
+          ))}
+        </ol>
+      </details>
+    )}
 
     <div class="script">
       <Content />
@@ -53,5 +110,48 @@ const d = entry.data;
         ></iframe>
       </div>
     </section>
+
+    {(prev || next) && (
+      <nav class="pager no-print" aria-label="More khutbahs">
+        {prev && (
+          <a class="prev" href={`/khutbah/${prev.id}/`} rel="prev">
+            <span class="eyebrow">← Newer</span>
+            {shortTitle(prev.data.title)}
+          </a>
+        )}
+        {next && (
+          <a class="next" href={`/khutbah/${next.id}/`} rel="next">
+            <span class="eyebrow">Older →</span>
+            {shortTitle(next.data.title)}
+          </a>
+        )}
+      </nav>
+    )}
   </article>
+
+  <script is:inline>
+    (function () {
+      var root = document.documentElement;
+      var steps = [0.85, 1, 1.15, 1.3, 1.5];
+      function current() {
+        var v = parseFloat(getComputedStyle(root).getPropertyValue('--scale')) || 1;
+        var i = steps.indexOf(v);
+        return i < 0 ? 1 : i;
+      }
+      document.querySelectorAll('[data-scale]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var i = Math.min(steps.length - 1, Math.max(0, current() + Number(b.dataset.scale)));
+          root.style.setProperty('--scale', String(steps[i]));
+          try { localStorage.setItem('lmi-scale', String(steps[i])); } catch (e) {}
+        });
+      });
+      document.querySelectorAll('[data-print]').forEach(function (b) {
+        b.addEventListener('click', function () { window.print(); });
+      });
+      // "Print" on the home page links here with ?print=1.
+      if (/[?&]print=1\b/.test(location.search)) {
+        window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 300); });
+      }
+    })();
+  </script>
 </Base>

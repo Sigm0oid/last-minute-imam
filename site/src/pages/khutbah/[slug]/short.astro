@@ -4,13 +4,21 @@ import KhutbahPage from '../../../layouts/KhutbahPage.astro';
 import { published } from '../../../lib/khutbahs';
 
 export async function getStaticPaths() {
-  const fullIds = new Set((await published()).map((e) => e.id));
+  const list = await published();
+  const index = new Map(list.map((e, i) => [e.id, i]));
   const shorts = await getCollection('short');
+  // prev/next point at the neighbouring full khutbahs (newest first).
   return shorts
-    .filter((s) => fullIds.has(s.id))
-    .map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+    .filter((s) => index.has(s.id))
+    .map((entry) => {
+      const i = index.get(entry.id)!;
+      return {
+        params: { slug: entry.id },
+        props: { entry, prev: list[i - 1], next: list[i + 1] },
+      };
+    });
 }
 
-const { entry } = Astro.props;
+const { entry, prev, next } = Astro.props;
 ---
-<KhutbahPage entry={entry} slug={entry.id} version="short" hasShort={true} />
+<KhutbahPage entry={entry} slug={entry.id} version="short" hasShort={true} prev={prev} next={next} />

@@ -1,0 +1,17 @@
+---
+// Article + BreadcrumbList JSON-LD for one khutbah page. Call from KhutbahPage.astro with entry.data.
+import JsonLd from './JsonLd.astro';
+import { graph, khutbahGraph, type Crumb, type KhutbahData } from '../lib/seo';
+
+interface Props {
+  data: KhutbahData;
+  slug: string;
+  version?: 'full' | 'short';
+  /** Optional: override the default Home > Khutbahs > title trail (root-relative paths). */
+  breadcrumbs?: Crumb[];
+  /** Optional: root-relative or absolute image; defaults to SITE.ogImage. */
+  image?: string;
+}
+const { data, slug, version = 'full', breadcrumbs, image } = Astro.props;
+---
+<JsonLd data={graph(khutbahGraph(data, { slug, version, breadcrumbs, image, site: Astro.site }))} />

@@ -1,0 +1,22 @@
+---
+// Khutbahs grouped under a "Jumu'ah <date>" heading per week, newest first.
+import KhutbahCard from './KhutbahCard.astro';
+import { groupByWeek, isoDate, type Khutbah } from '../lib/khutbahs';
+
+interface Props {
+  list: Khutbah[];
+  showSpeaker?: boolean;
+}
+const { list, showSpeaker = true } = Astro.props;
+const weeks = groupByWeek(list);
+---
+{weeks.map((w) => (
+  <section class="week" aria-labelledby={`week-${isoDate(w.friday)}`}>
+    <h2 class="section-title" id={`week-${isoDate(w.friday)}`}>
+      <time datetime={isoDate(w.friday)}>{w.label}</time>
+    </h2>
+    <ul class="list">
+      {w.items.map((e) => <KhutbahCard entry={e} showSpeaker={showSpeaker} />)}
+    </ul>
+  </section>
+))}
