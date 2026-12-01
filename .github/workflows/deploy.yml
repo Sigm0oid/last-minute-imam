@@ -47,7 +47,7 @@ jobs:
             echo "::warning::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not set — skipping Cloudflare Pages deploy."
             exit 0
           fi
-          npx wrangler pages project create "$CF_PAGES_PROJECT" --production-branch main 2>/dev/null || true
+          npx wrangler pages project create "$CF_PAGES_PROJECT" --production-branch main || true
           npx wrangler pages deploy dist --project-name "$CF_PAGES_PROJECT" --branch main
 
       - uses: actions/setup-python@v7
