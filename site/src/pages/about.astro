@@ -2,39 +2,77 @@
 import Base from '../layouts/Base.astro';
 import { SITE } from '../../site.config.mjs';
 ---
-<Base title="About" description={`How ${SITE.name} works`}>
+<Base title="About" description={`Why ${SITE.name} exists and how each khutbah script is made`}>
   <article class="prose">
     <h1>About {SITE.name}</h1>
     <p>
-      Many of us get asked to give the Friday khutbah, sometimes on short notice. {SITE.name}
-      gives you a script you can read out loud, made from a recent khutbah by a trusted speaker.
+      Many Muslims in English-speaking countries step up to lead Jumu'ah in universities, offices,
+      or hospitals—often between classes, meetings, or shifts, and sometimes on short notice.
+      {SITE.name} is built for them: ready-to-read khutbah scripts in clear, simple English that
+      you can walk up and deliver with confidence.
+    </p>
+    <p>
+      Every script is adapted from sources I am confident in for their reliability and the quality
+      of their khutbahs, such as Bayyinah Institute and Yaqeen Institute.
     </p>
 
     <h2>How each script is made</h2>
+    <p>
+      The workflow is open source on
+      <a href="https://github.com/Sigm0oid/last-minute-imam" target="_blank" rel="noopener noreferrer">GitHub</a>.
+      Here is how each khutbah goes from a recorded talk to a script on this site:
+    </p>
     <ul>
-      <li>Every two weeks we look at new khutbahs from channels that gave us permission.</li>
-      <li>We write the speaker's points, in the same order, in our own very simple English.</li>
       <li>
-        Quran text is pulled from Quran.com and cross-checked automatically: ayah numbers are
-        verified against opening words, spelling slips or off-by-one references are corrected
-        against the real surah text, and any unverified Arabic is flagged.
+        Scripts are drafted with AI from recent khutbahs in our own simple English, following the
+        speaker's points in the same order.
       </li>
-      <li>A person reads every script, reviews every flagged fix and hadith, then publishes it.</li>
-      <li>Each script has the usual opening, the first khutbah, and the second khutbah with duas.</li>
-      <li>There is a full version and a short version of about 10 minutes.</li>
+      <li>
+        Every Quran verse is pulled from and verified against
+        <a href="https://quran.com" target="_blank" rel="noopener noreferrer">Quran.com</a>—ayah
+        numbers are cross-checked automatically against the surah text, and any unverified Arabic is
+        flagged.
+      </li>
+      <li>
+        Every script is reviewed by a human—checking flagged fixes and hadith references—before it
+        is published.
+      </li>
+      <li>
+        Each script includes the usual opening, the first khutbah, and the second khutbah with duas,
+        in both a full version and a short (~10-minute) version.
+      </li>
     </ul>
 
     <h2>Credits</h2>
     <p>
-      All ideas belong to the original speakers. Every script links to the original video. Please
-      watch it and support their work. If you are a speaker or channel and want something changed or
-      removed, email <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.
+      All ideas belong to the original speakers. Every script links back to the original video—please
+      watch it and support their work. If you are a speaker or channel and would like anything
+      changed or removed, email <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.
     </p>
 
     <h2>Please check before Friday</h2>
     <p>
-      We do our best, but we are human. Read the script once before you deliver it, especially the
-      Arabic, and tell us if you find a mistake.
+      We do our best, but mistakes can still happen. Please read the script once before you deliver
+      it, especially the Arabic, and let me know if you spot anything that needs fixing.
     </p>
+
+    <h2>About me &amp; Contact</h2>
+    <p>
+      Hi, I'm Hamza. I built {SITE.name} to make it a little easier for anyone leading Jumu'ah at
+      their university, office, or hospital to share a thoughtful, reliable reminder without
+      stressing over preparation.
+    </p>
+    <p>
+      Have feedback, a mistake to report, or just want to say salam? Reach out anytime:
+    </p>
+    <ul>
+      <li>
+        Email: <a href="mailto:elrhibihamza@gmail.com">elrhibihamza@gmail.com</a>
+      </li>
+      <li>
+        LinkedIn:
+        <a href="https://www.linkedin.com/in/rhibi-hamza/" target="_blank" rel="noopener noreferrer">linkedin.com/in/rhibi-hamza</a>
+      </li>
+    </ul>
   </article>
 </Base>

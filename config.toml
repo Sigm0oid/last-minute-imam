@@ -34,8 +34,8 @@ name = "Bayyinah Institute"
 speaker = "Nouman Ali Khan"
 permission = "PENDING"   # e.g. "GRANTED 2026-12-01 by email from ..."
 
-# [[channels]]
-# handle = "@yaqeeninstitute"
-# name = "Yaqeen Institute"
-# speaker = "Various"
-# permission = "PENDING"
+[[channels]]
+handle = "@yaqeeninstituteofficial"
+name = "Yaqeen Institute"
+speaker = "Various"
+permission = "PENDING"
