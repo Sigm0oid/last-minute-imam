@@ -23,8 +23,23 @@ from pipeline import quran
 from pipeline import youtube
 
 
+def existing_video_ids(content_dir: pathlib.Path | None = None) -> set[str]:
+  """Collects videoId values already present in content/khutbahs/*.md front matter."""
+  folder = content_dir or cfg.CONTENT_FULL
+  ids: set[str] = set()
+  if not folder.exists():
+    return ids
+  for p in folder.glob("*.md"):
+    fm, _ = assemble.parse_frontmatter(p.read_text(encoding="utf-8"))
+    vid = fm.get("videoId")
+    if isinstance(vid, str) and vid.strip():
+      ids.add(vid.strip())
+  return ids
+
+
 def find_candidates(conf: cfg.Config, done: dict, api_key: str, allow_pending: bool,
-                    log) -> list[tuple[cfg.Channel, youtube.Video]]:
+                    log, seen_ids: set[str] | None = None) -> list[tuple[cfg.Channel, youtube.Video]]:
+  known = set(done) | (seen_ids or set())
   found = []
   for ch in conf.channels:
     if not ch.granted and not allow_pending:
@@ -36,9 +51,9 @@ def find_candidates(conf: cfg.Config, done: dict, api_key: str, allow_pending: b
     )
     latest = vids[:3]
     for v in latest:
-      status = "done" if v.video_id in done else "NEW"
+      status = "done" if v.video_id in known else "NEW"
       log(f"- {ch.name}: `{v.video_id}` {v.title} ({status})")
-    found += [(ch, v) for v in latest if v.video_id not in done]
+    found += [(ch, v) for v in latest if v.video_id not in known]
   found.sort(key=lambda cv: cv[1].published_at, reverse=True)
   return found
 
@@ -92,10 +107,6 @@ def main(argv: list[str] | None = None) -> int:
 
   conf = cfg.load_config()
   done = cfg.load_done()
-  yt_key = os.environ.get("YOUTUBE_API_KEY", "")
-  if not yt_key:
-    print("YOUTUBE_API_KEY is not set", file=sys.stderr)
-    return 2
 
   report: list[str] = ["## Latest khutbahs found", ""]
   log = lambda s: (report.append(s), print(s))  # noqa: E731
@@ -107,6 +118,18 @@ def main(argv: list[str] | None = None) -> int:
     _write_outputs(args.out, report, [], 0)
     return 0
 
+  if not args.video_id and not args.allow_pending and not any(ch.granted for ch in conf.channels):
+    for ch in conf.channels:
+      log(f"- Skipped {ch.name}: permission is {ch.permission!r} (needs GRANTED)")
+    log("\nNo channels with GRANTED permission in config.toml. Nothing to do.")
+    _write_outputs(args.out, report, [], 0)
+    return 0
+
+  yt_key = os.environ.get("YOUTUBE_API_KEY", "")
+  if not yt_key:
+    print("YOUTUBE_API_KEY is not set", file=sys.stderr)
+    return 2
+
   if args.video_id:
     vids = youtube.video_details([args.video_id], yt_key)
     if not vids:
@@ -115,13 +138,19 @@ def main(argv: list[str] | None = None) -> int:
     candidates = [(channel_for(conf, vids[0]), vids[0])]
     log(f"- Forced: `{vids[0].video_id}` {vids[0].title}")
   else:
-    candidates = find_candidates(conf, done, yt_key, args.allow_pending, log)
+    candidates = find_candidates(
+        conf, done, yt_key, args.allow_pending, log, seen_ids=existing_video_ids()
+    )
 
   candidates = candidates[: args.limit or conf.max_new_per_run]
   if not candidates or args.dry_run:
     log("" if candidates else "\nNothing new this week.")
     _write_outputs(args.out, report, [], 0)
     return 0
+
+  if not os.environ.get("GEMINI_API_KEY"):
+    print("GEMINI_API_KEY is not set", file=sys.stderr)
+    return 2
 
   from pipeline import draft as draft_mod  # pylint: disable=g-import-not-at-top
 

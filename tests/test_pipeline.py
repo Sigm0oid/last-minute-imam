@@ -118,5 +118,28 @@ class CadenceTest(unittest.TestCase):
       self.assertFalse(run_weekly.off_week(self._conf(2), odd))
 
 
+class WeeklyGuardTest(unittest.TestCase):
+
+  def test_skips_cleanly_when_no_granted_channels_and_no_api_key(self):
+    import pathlib
+    import tempfile
+
+    conf = cfg.load_config()
+    conf.channels = [cfg.Channel("@test", "Test", "Speaker", "PENDING")]
+    with tempfile.TemporaryDirectory() as td:
+      out = pathlib.Path(td) / "pr.md"
+      env = {k: v for k, v in os.environ.items() if k not in ("YOUTUBE_API_KEY", "GEMINI_API_KEY", "GITHUB_EVENT_NAME")}
+      with mock.patch.dict(os.environ, env, clear=True), mock.patch.object(cfg, "load_config", return_value=conf):
+        code = run_weekly.main(["--out", str(out)])
+      self.assertEqual(code, 0)
+      self.assertIn("No channels with GRANTED permission", out.read_text(encoding="utf-8"))
+
+  def test_existing_video_ids_reads_content_frontmatter(self):
+    ids = run_weekly.existing_video_ids()
+    self.assertIn("yyU0J2JjjcQ", ids)
+    self.assertIn("bNhh8kJljL8", ids)
+    self.assertIn("rQcj09k6TIw", ids)
+
+
 if __name__ == "__main__":
   unittest.main()
