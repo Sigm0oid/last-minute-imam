@@ -1,0 +1,79 @@
+---
+title: "Khutbah: Why the Early Muslims Loved Winter (As-Sajdah 16-17)"
+topic: "Why the Early Muslims Loved Winter"
+surah: "As-Sajdah"
+ayat: "16-17"
+mainAyat: ["32:16-17"]
+summary: "Drawing from Surat As-Sajdah 16-17, authentic hadiths, and the sayings of the early Muslims, this khutbah explains why winter is the believer's spring: long nights for qiyam al-layl and short days for fasting."
+speaker: "Various"
+channel: "Yaqeen Institute"
+videoId: "Zv5jdWtBr-g"
+videoUrl: "https://www.youtube.com/watch?v=Zv5jdWtBr-g"
+videoTitle: "Why The Early Muslims Loved Winter | LATEST Khutbah by Sh. Mohammad Elshinawy"
+date: "2026-12-01"
+draft: false
+tags: ["winter", "qiyam", "fasting", "worship", "salaf"]
+version: "full"
+---
+
+# Khutbah: Why the Early Muslims Loved Winter
+
+### Winter is the spring of the believer
+
+الشِّتَاءُ رَبِيعُ الْمُؤْمِنِ — the wintertime is in fact the spring season of the believer. This was a widely understood notion among the early Muslims. Some scholars even attribute this statement to the Prophet ﷺ, but regardless, it was to all of them a very clearly self-evident truth. It was a reality that the same way you have it in spring—ice starts melting, rivers start flowing, rain starts falling, the flowers are blooming, the vegetation is roaring, animals are eating, their body weight is being restored—likewise for the believer, the winter months offer a special opportunity for them to rebuild, restore their deen, restore the purity of their faith, restore the luster or the sheen or the sparkle of their Islam, polishing it.
+
+And perhaps it was to this point that Yahya ibn Mu'adh al-Razi رَحِمَهُ اللهُ used to say: اللَّيْلُ طَوِيلٌ فَلَا تُقَصِّرْهُ بِمَنَامِكَ، وَالْإِسْلَامُ نَقِيٌّ فَلَا تُدَنِّسْهُ بِآثَامِكَ — that the night is long in the winter, and so don't act like it's short by just sleeping more. "Just more hours to sleep." The night is long, so don't shorten it with your sleep. And Islam is pure—it's this pure gift that Allah had land in your lap—so don't stain it with your sins. Meaning what? Take advantage of this opportunity to be more devoted to Allah in ritual worship, to polish and restore the sheen of your Islam.
+
+You know, in the springtime people are generally in higher spirits; in the fall time they're kind of down with the seasonal blues. They just see more colors, they see more comfortable weather, they're just more spirited. Likewise the worshiper: he is more excited in this season because of the onset, the opportunity of worship, the purpose for which he was created. He can compensate; he can make up for lost time. It's his annual catch-up sprint.
+
+### Welcome to winter: long nights and short days
+
+Ibn Mas'ud رَضِيَ اللهُ عَنْهُ, the great Companion of the Prophet ﷺ, would say: مَرْحَبًا بِالشِّتَاءِ، تَنْزِلُ فِيهِ الْبَرَكَةُ، يَطُولُ فِيهِ اللَّيْلُ لِلْقِيَامِ، وَيَقْصُرُ فِيهِ النَّهَارُ لِلصِّيَامِ — "Welcome to the winter. This is a season in which Allah's blessings come down, that its night is long for prayers, standing at night and praying, and its days are short for fasting." It's just easy, manageable. You're not skipping two meals; you're skipping one, or just the coffee. This is the idea.
+
+There's just so much more available, and it's beautiful that Ibn Mas'ud رَضِيَ اللهُ عَنْهُ said this in particular. Why? Because Ibn Mas'ud رَضِيَ اللهُ عَنْهُ was a man who struggled with fasting. We struggle maybe for different reasons—maybe it's just the habit or the rush or travel, or we don't fast as much throughout the year. He actually was asked, "You go above and beyond in so many categories; why do you seldom fast beyond Ramadan, of course—the voluntary fasts?" He said, "Because my body becomes too weak when I fast and I'm incapable of praying." He had a very frail physical body; this was known about him. "So if I fast, I won't be able to pray as much. And so if I have to pick—I'm forced by my physical condition to choose—salah is superior to sawm, so I just pick salah. But the winter is nice because it's one of the rare seasons when I get to do both."
+
+That is what he is saying. It is that season where the greatest worships are centered, that most of us can all do. It's the closest you will ever be to Ramadan, if you will, unless Ramadan lands in the winter. These are pillars of Islam; they are just there for the taking.
+
+### Spoils of the worshiper and cold water wudu
+
+Umar رَضِيَ اللهُ عَنْهُ used to say: الشِّتَاءُ غَنِيمَةُ الْعَابِدِينَ. The ghanimah is the spoils of war that the army leaves behind when they are defeated and they run. He says that the ghanimah, the spoils of the worshiper—they just find them there for the taking—are these winter months where you pray without necessarily sacrificing much sleep. All you might go through is a little bit of discomfort of the cold water in wudu.
+
+And even that—subhanAllah, even that—you have no idea how generously Allah rewards for it. In Sahih Muslim, the Prophet ﷺ said to us: أَلَا أَدُلُّكُمْ عَلَى مَا يَمْحُو اللَّهُ بِهِ الْخَطَايَا وَيَرْفَعُ بِهِ الدَّرَجَاتِ؟ قَالُوا: بَلَى يَا رَسُولَ اللَّهِ. قَالَ: إِسْبَاغُ الْوُضُوءِ عَلَى الْمَكَارِهِ — "Shall I not inform you of what Allah uses to purge people's crimes and raise people's ranks?" They said, "What, ya Rasul Allah?" He mentioned a number of things. The first of them was: Allah purges sins and raises ranks by making wudu thoroughly when it's difficult, like wudu in the winter, essentially—it's a little bit uncomfortable.
+
+You know, the early Muslims actually would even leverage this. You psych yourself into it: "It's not that hard; in fact, it's going to help me wake up." So Malik narrates from Safwan ibn Sulaym that he used to pray his night prayers on his rooftop in the winter and indoors in the summer. Why? For the discomfort. In the winter it's cold up there, so I won't fall asleep as fast. In the summer it's stuffy and sticky and humid in there, so I won't fall asleep as fast. And if he would get drowsy anyway, he would take cold water and splash it on his face and say, "This is more bearable than the boiling pus of the Hellfire." Good deal—splash it on his face. So they would get up. They would incentivize themselves, remind themselves of this opportunity and what is there for the taking, out of the fear of Allah عَزَّ وَجَلَّ and out of the love of Allah as well.
+
+You know, Habiba al-Adawiyyah رَحِمَهَا اللهُ, one of the exemplar tier-one worshipers of the early Muslims, set such a good example for us. When it would get later into the night—midnightish, if you will—she would go on her roof, and then she would begin her night prayers by saying: إِلَهِي، غَارَتِ النُّجُومُ، وَنَامَتِ الْعُيُونُ، وَغَلَّقَتِ الْمُلُوكُ أَبْوَابَهَا، وَبَابُكَ مَفْتُوحٌ، وَخَلَا كُلُّ حَبِيبٍ بِحَبِيبِهِ، وَهَذَا مَقَامِي بَيْنَ يَدَيْكَ — "My Lord, the stars have disappeared"—you know, the stars are more visible in the beginning and the end of the night, the two poles of the night—"the stars have vanished, and people's eyes have fallen asleep, and all the kings of the world have shut their doors"—they don't want to be bothered at this hour with requests—"but Your door remains open. And at this hour, every person goes off with their loved one, whatever they love, whoever they love. And here I am; You're the One I love. Here I am standing in front of You."
+
+### Five merits of qiyam al-layl and its hidden reward
+
+You know, the Prophet ﷺ said to us: شَرَفُ الْمُؤْمِنِ قِيَامُهُ بِاللَّيْلِ — that the honor of the believer is found, is predicated on him standing at night. That's where his prestige comes from, in the heavens and also on earth, because qiyam al-layl weaves something very different inside a person. It weaves a new, unique strength, a new, unique clarity, a new, unique peace that cannot be assaulted. There was never a righteous person except that this was part of his spiritual program. It built him out and her out in a different way. They were not who they were by daytime except because of having some of this in their life at nighttime.
+
+And the Prophet ﷺ said that verbatim. He said: عَلَيْكُمْ بِقِيَامِ اللَّيْلِ فَإِنَّهُ دَأَبُ الصَّالِحِينَ قَبْلَكُمْ، وَقُرْبَةٌ إِلَى اللَّهِ تَعَالَى، وَمَنْهَاةٌ عَنِ الْإِثْمِ، وَتَكْفِيرٌ لِلسَّيِّئَاتِ، وَمَطْرَدَةٌ لِلدَّاءِ عَنِ الْجَسَدِ — "Offer night prayers, because this was the path of all the righteous before you." He mentioned five merits. He said, "And it is a unique way of getting close to Allah, and it prevents you from sin"—that restraint you have by day is from that devotion by night—"and it washes away the sins that you do wind up doing, because no one will be perfect, and it dispels, it does away with ailments from the physical body as well."
+
+Or remember the ayah—remember whichever of these works for you, whatever you retain after the khutbah. Allah عَزَّ وَجَلَّ says:
+
+تَتَجَافَىٰ جُنُوبُهُمْ عَنِ الْمَضَاجِعِ يَدْعُونَ رَبَّهُمْ خَوْفًا وَطَمَعًا وَمِمَّا رَزَقْنَاهُمْ يُنفِقُونَ ۝ فَلَا تَعْلَمُ نَفْسٌ مَّا أُخْفِيَ لَهُم مِّن قُرَّةِ أَعْيُنٍ جَزَاءً بِمَا كَانُوا يَعْمَلُونَ – السجدة: 16-17
+
+"Their sides are averse to their beds. They fight off their beds to stand in front of their Lord and call upon Him in fear and in hope." The next ayah says, "So no soul knows what has been hidden for these people of the delights of their eyes as a repayment for what they used to do." Notice the connection. They got up at night. Nobody knew about it. They hid their deeds for Allah, and so Allah is saying, "I have hidden for them even beyond imagination, what even people's imaginations cannot access. I've hidden for them sights and sounds and emotions and experiences in the Hereafter. I've hidden for them what no soul knows of the delights of their eye as a repayment for what they used to do."
+
+### What the righteous regret at death
+
+Ibn Rajab رَحِمَهُ اللهُ actually says that winter qiyam is equivalent to summer siyam. So praying at night in the winter is just as rewarding as fasting through the challenge of the long summer days. He said, and that is why we find Mu'adh ibn Jabal رَضِيَ اللهُ عَنْهُ, the great Companion of the Prophet ﷺ, when he was asked why he was weeping on his deathbed, saying, "What I cry for are the days that I'm going to leave behind—no more chances: the days of the summer and the long thirst we used to go through in those summer days," meaning for fasting, "and for the winter nights that we used to expend in worship, and for the gatherings of the scholars that we used to crowd at the knees to fight off our heedlessness, to learn more about Allah and His Messenger ﷺ." Those were his regrets. He considered those to be in the same breath, to be equal losses, equal doors that are being shut at his deathbed رَضِيَ اللهُ عَنْهُ.
+
+You know, he wasn't regretting being ripped away from life, ripped away from his world. He wasn't regretting the joys or the wealth or the relationships that are ending right now, being interrupted by death. Because the Prophet ﷺ did tell them in the authentic hadith—one day he was walking and he passed by a grave and he said, "Whose grave is this?" They said, "The grave of so-and-so." He said to them: رَكْعَتَانِ خَفِيفَتَانِ مِمَّا تَحْقِرُونَ وَتَنْفَلُونَ يَزِيدُهُمَا هَذَا فِي عَمَلِهِ أَحَبُّ إِلَيْهِ مِنْ بَقِيَّةِ دُنْيَاكُمْ — "Two light rak'ahs from the likes of which you offer voluntarily"—not even mandatory on you. We're not talking about Fajr. Fajr is in a league of its own. If you're not praying Fajr, it's going to be easiest in the winter; get this within your system fast. This is "are you Muslim or not?" We're going to make the five prayers. But he's saying two light rak'ahs that are not even obligatory, that you don't think much of—if this person is able to add them to his deeds right now, they are more beloved to him at this moment than all that remains of your world, everything it has to offer. Just two light rak'ahs.
+
+### Start small: ten ayat at night
+
+And brothers and sisters, before I sit down: it can't be Ramadan—Ramadan will always be Ramadan—but it is the closest you will be to Ramadan to incorporate siyam and qiyam, some of that or all of that, into your winters. But don't set such a high bar that you throw in the towel. Pray your witr, right? Pray with ten verses. Al-Fatihah is seven verses. The shortest surah in the Quran—Al-Kawthar, Al-Asr—is three verses. Just pray something.
+
+And know that the Prophet ﷺ prescribed that. He said: مَنْ قَامَ بِعَشْرِ آيَاتٍ لَمْ يُكْتَبْ مِنَ الْغَافِلِينَ، وَمَنْ قَامَ بِمِائَةِ آيَةٍ كُتِبَ مِنَ الْقَانِتِينَ، وَمَنْ قَامَ بِأَلْفِ آيَةٍ كُتِبَ مِنَ الْمُقَنْطِرِينَ — "Whomever gets up at night"—meaning stands at night, doesn't have to be waking up; it could be after your Isha or before your Fajr, whatever, at some point in the night—"whomever gets up at night and prays with ten verses, just ten ayat, will not be written with Allah on that night among the heedless," those who kicked that opportunity to the curb, those who did not appreciate the treasure sitting in front of them. "And whomever prays with one hundred verses, he'll be written with Allah on that night as one of those who are qanit, devout." Allah will boast of you: you are of the devout. "And whomever stands at night with one thousand verses, he will be written among the mountain collectors." Qintar is like a mountain; muqantirin are those that are collecting mountains of good. May we have a share of that. Allahumma ameen.
+
+### The hidden reward and spirit of winter fasting
+
+Brothers and sisters, what can I possibly say about fasting in these next two or three minutes? It is a pillar of Islam for a reason. And the point of the khutbah today is that time flies and the winter is already upon us, so do yourself a favor: don't sell yourself short. Capitalize.
+
+The Prophet ﷺ told us that Allah has said: كُلُّ عَمَلِ ابْنِ آدَمَ لَهُ إِلَّا الصَّوْمَ، فَإِنَّهُ لِي وَأَنَا أَجْزِي بِهِ — "Every action of the son of Adam is his"—meaning it's his to be seen doing, it's his to have some sort of worldly gain possibly come his way because of it; you get some immediate gains even in this world from it, people see you praying, right? He said, "Except fasting, for it is especially for Me." It's especially sincere, it's exclusively Mine—because in fasting, you're not doing anything to be seen; you're staying away from something, right? Does anyone know what you're doing behind closed doors? "So it's especially Mine, and I will reward for it." The extent of the reward will not even be identified; it is hidden.
+
+But some of the reward in the other hadith, we are told in Sahih al-Bukhari: مَنْ صَامَ يَوْمًا فِي سَبِيلِ اللَّهِ، بَعَّدَ اللَّهُ وَجْهَهُ عَنِ النَّارِ سَبْعِينَ خَرِيفًا — "Whomever fasts one day for the sake of Allah"—voluntarily fasts—"Allah distances their face from the Fire a seventy years' distance." I want you to imagine that everything we do knowingly and then forgetfully—meaning we forgot that we did it, not by accident—piles on, brings us further and further, moves us inch after inch, mile after mile, or maybe catapults us; some things are bigger than others. And every one of these days of fasting rolls it back seventy years. Rolls it back seventy years, distancing from the Fire.
+
+And when you fast, brothers and sisters, remember the spirit of the fast. That this is a practice of sincerity, yes, but also a practice of restraining our greed—our greed for recognition, our greed for vengeance, our greed for instant gratification, our greed for the last word, our greed for the biggest house, our greed for our meal now. Our greed. It's controlling that, resetting the chains on the animal within, so that you can live better and better for Allah. The winter is a transformative season. Live better for Allah, for your Ummah, for humanity. This is the perfect season, the perfect stretch to do all of that.
