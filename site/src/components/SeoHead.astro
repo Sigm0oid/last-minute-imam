@@ -1,0 +1,78 @@
+---
+// All <head> SEO / social / icon tags. Base.astro renders this inside <head>
+// (after <meta charset> and <meta name="viewport">).
+import { SITE } from '../../site.config.mjs';
+
+interface Props {
+  /** Page title without the site name; omit on the home page. */
+  title?: string;
+  description?: string;
+  /** Root-relative canonical path (e.g. '/khutbah/x/'). Defaults to the current path. */
+  canonical?: string;
+  /** Root-relative or absolute social image. Defaults to SITE.ogImage (1200x630). */
+  image?: string;
+  imageAlt?: string;
+  /** Pixel size of `image`; only needed when it is not the 1200x630 default. */
+  imageWidth?: number;
+  imageHeight?: number;
+  type?: 'website' | 'article';
+  publishedDate?: Date;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = SITE.tagline,
+  canonical,
+  image,
+  imageAlt = `${SITE.name}: ${SITE.tagline}`,
+  imageWidth,
+  imageHeight,
+  type = 'website',
+  publishedDate,
+  noindex = false,
+} = Astro.props;
+
+const site = Astro.site ?? new URL(SITE.url);
+const fullTitle = title ? `${title} · ${SITE.name}` : SITE.name;
+// Directory-style URLs end in '/' (matches the sitemap); leave file-like paths (rss.xml) alone.
+const withSlash = (p: string) => (p.endsWith('/') || /\.[a-z0-9]+$/i.test(p) ? p : `${p}/`);
+const canonicalUrl = new URL(withSlash(canonical ?? Astro.url.pathname), site).href;
+const isDefaultImage = !image;
+const imageUrl = new URL(image ?? SITE.ogImage, site).href;
+const width = imageWidth ?? (isDefaultImage ? 1200 : undefined);
+const height = imageHeight ?? (isDefaultImage ? 630 : undefined);
+const rssUrl = new URL('/rss.xml', site).href;
+---
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonicalUrl} />
+{noindex && <meta name="robots" content="noindex, follow" />}
+
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+<link rel="manifest" href="/site.webmanifest" />
+<meta name="theme-color" media="(prefers-color-scheme: light)" content={SITE.themeColor} />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content={SITE.themeColorDark} />
+<link rel="alternate" type="application/rss+xml" title={SITE.name} href={rssUrl} />
+
+<meta property="og:site_name" content={SITE.name} />
+<meta property="og:locale" content={SITE.locale} />
+<meta property="og:type" content={type} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:image" content={imageUrl} />
+{width && <meta property="og:image:width" content={String(width)} />}
+{height && <meta property="og:image:height" content={String(height)} />}
+<meta property="og:image:alt" content={imageAlt} />
+{type === 'article' && publishedDate && (
+  <meta property="article:published_time" content={publishedDate.toISOString()} />
+)}
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageUrl} />
+<meta name="twitter:image:alt" content={imageAlt} />
