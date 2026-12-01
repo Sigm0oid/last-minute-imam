@@ -16,8 +16,13 @@ max_new_per_run = 3
 # The cron fires every week. With 2, scheduled runs only work on even ISO
 # weeks (every two weeks). Manual "Run workflow" always works.
 every_n_weeks = 2
-# How many recent uploads to scan per channel.
+# Always scan the latest N uploads of each channel (all uploads, not only
+# khutbahs). The khutbah title filter runs after this.
 lookback = 50
+# How many of the newest matching khutbahs to consider per channel.
+latest_per_channel = 3
+# Ignore videos older than this many days. 0 = no age limit.
+max_age_days = 0
 # Title must match this (khutbah, khutba, khotba, khotbah, hutba...).
 title_include = '(?i)\bkh?[uo]tbah?\b'
 # Skip short clips. Remove "highlights" if you want those too.
@@ -32,7 +37,7 @@ quran_script = "imlaei"
 handle = "@bayyinah"
 name = "Bayyinah Institute"
 speaker = "Nouman Ali Khan"
-permission = "PENDING"   # e.g. "GRANTED 2026-12-01 by email from ..."
+permission = "GRANTED 2026-12-01"   # add how it was given, e.g. "by email from ..."
 
 [[channels]]
 handle = "@yaqeeninstituteofficial"

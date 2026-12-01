@@ -7,6 +7,7 @@ The free quota is 10,000 units/day, so a weekly run costs almost nothing.
 from __future__ import annotations
 
 import dataclasses
+import datetime
 import re
 from typing import Iterable
 
@@ -82,6 +83,31 @@ def video_details(video_ids: Iterable[str], api_key: str) -> list[Video]:
       )
       for it in data.get("items", [])
   ]
+
+
+def filter_by_age(videos: Iterable[Video], max_age_days: int,
+                  now: datetime.datetime | None = None) -> list[Video]:
+  """Drops videos published more than max_age_days ago. 0 keeps everything.
+
+  Videos with a missing or unreadable date are kept, so nothing is lost silently.
+  """
+  videos = list(videos)
+  if max_age_days <= 0:
+    return videos
+  now = now or datetime.datetime.now(datetime.timezone.utc)
+  cutoff = now - datetime.timedelta(days=max_age_days)
+  out = []
+  for v in videos:
+    try:
+      published = datetime.datetime.fromisoformat(v.published_at.replace("Z", "+00:00"))
+    except ValueError:
+      out.append(v)
+      continue
+    if published.tzinfo is None:
+      published = published.replace(tzinfo=datetime.timezone.utc)
+    if published >= cutoff:
+      out.append(v)
+  return out
 
 
 def filter_khutbahs(videos: Iterable[Video], include: str, exclude: str = "") -> list[Video]:
