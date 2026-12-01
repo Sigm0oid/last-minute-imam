@@ -36,6 +36,7 @@ This file is the full instruction set for the weekly khutbah run. An agent (Anti
 - Read the whole talk before writing anything.
 - Ads and promos, for every source: remove sponsor messages, channel or app ads ("Bayyinah TV gift", "Yaqeen membership", and the like), donation appeals for the channel, "subscribe / like / share" lines, and course or event promos. Do this in both versions. If you're not sure whether a part is an ad, keep it and tell me.
 - Auto captions drop or garble the Arabic. Find each ayah and hadith the speaker recites, from context. For each ayah, confirm the surah and ayah number and copy the text from a reliable Quran source (for example quran.com), with full tashkeel. Never type an ayah from memory. For hadith, write the Arabic only when you're sure of the wording, and tell me the source (for example sunnah.com) so I can check it.
+- Cross-check each hadith against the collections listed under `[hadith]` in `config.toml` using `fawazahmed0/hadith-api` (`https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-<collection>.min.json`, or `pipeline/hadith.py`). In the PR body, write the collection reference, grade, and `https://sunnah.com/<collection>:<number>` link for each hadith, and clearly list any hadith you could not find or that is graded weak. Never publish a hadith you could not find without flagging it in the PR body.
 
 ## Step 3: write two files per video
 
