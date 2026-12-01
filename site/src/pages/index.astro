@@ -1,39 +1,38 @@
 ---
 import Base from '../layouts/Base.astro';
-import KhutbahCard from '../components/KhutbahCard.astro';
+import ThisWeekCard from '../components/ThisWeekCard.astro';
+import WeekList from '../components/WeekList.astro';
 import Subscribe from '../components/Subscribe.astro';
 import { published } from '../lib/khutbahs';
-import { SITE } from '../../site.config.mjs';
 
 const list = await published();
 const [latest, ...rest] = list;
+// Keep the home page short: the latest few weeks, then a link to everything.
+const recent = rest.slice(0, 8);
 ---
 <Base>
-  <p class="intro-banner no-print">
-    This site is powered by AI — explore the open-source project on
-    <a href="https://github.com/Sigm0oid/last-minute-imam" target="_blank" rel="noopener noreferrer">GitHub</a>.
-  </p>
-
   <section class="hero">
-    <h1>{SITE.name}</h1>
-    <p>{SITE.tagline}</p>
+    <h1>This Friday's khutbah, ready to read in simple English.</h1>
   </section>
 
   {latest ? (
-    <section>
-      <h2 class="section-title">This week</h2>
-      <KhutbahCard slug={latest.id} data={latest.data} />
-    </section>
+    <ThisWeekCard entry={latest} />
   ) : (
     <p>No khutbahs yet. The first one is on its way, in sha Allah.</p>
   )}
 
-  <Subscribe />
+  <div class="browse-links no-print">
+    <a class="chip" href="/khutbahs/">All khutbahs</a>
+    <a class="chip" href="/imams/">By imam</a>
+    <a class="chip" href="/channels/">By channel</a>
+    <a class="chip" href="/surah/">By surah</a>
+  </div>
 
-  {rest.length > 0 && (
-    <section>
-      <h2 class="section-title">Archive</h2>
-      {rest.map((e) => <KhutbahCard slug={e.id} data={e.data} />)}
-    </section>
+  {recent.length > 0 && <WeekList list={recent} />}
+
+  {rest.length > recent.length && (
+    <p><a href="/khutbahs/">See all {list.length} khutbahs →</a></p>
   )}
+
+  <Subscribe />
 </Base>

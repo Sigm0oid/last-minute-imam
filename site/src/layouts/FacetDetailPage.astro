@@ -1,0 +1,33 @@
+---
+// Shared layout for /imams/[slug]/, /channels/[slug]/, /surah/[slug]/.
+import Base from './Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import BreadcrumbJsonLd from '../components/BreadcrumbJsonLd.astro';
+import WeekList from '../components/WeekList.astro';
+import type { Facet } from '../lib/khutbahs';
+
+interface Props {
+  parentTitle: string; // "Imams"
+  base: string;        // "/imams/"
+  heading: string;     // "Khutbahs by Nouman Ali Khan"
+  description: string;
+  facet: Facet;
+  showSpeaker?: boolean;
+}
+const { parentTitle, base, heading, description, facet, showSpeaker = true } = Astro.props;
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: parentTitle, path: base },
+  { name: facet.name, path: `${base}${facet.slug}/` },
+];
+const n = facet.items.length;
+---
+<Base title={heading} description={description}>
+  <BreadcrumbJsonLd slot="head" crumbs={crumbs} />
+  <Breadcrumbs crumbs={crumbs} />
+  <header class="page-head">
+    <h1>{heading}</h1>
+    <p>{n} khutbah script{n === 1 ? '' : 's'}, newest first. <a href={base}>All {parentTitle.toLowerCase()}</a></p>
+  </header>
+  <WeekList list={facet.items} showSpeaker={showSpeaker} />
+</Base>

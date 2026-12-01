@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import BreadcrumbJsonLd from '../../components/BreadcrumbJsonLd.astro';
+import WeekList from '../../components/WeekList.astro';
+import { published } from '../../lib/khutbahs';
+
+const list = await published();
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Khutbahs', path: '/khutbahs/' },
+];
+---
+<Base title="All khutbahs" description="Every khutbah script on Last-Minute Imam, grouped by the Friday it was written for.">
+  <BreadcrumbJsonLd slot="head" crumbs={crumbs} />
+  <Breadcrumbs crumbs={crumbs} />
+  <header class="page-head">
+    <h1>All khutbahs</h1>
+    <p>{list.length} scripts, newest first, grouped by Jumu'ah. <a href="/browse/">Browse by imam, channel or surah</a>.</p>
+  </header>
+  <WeekList list={list} />
+</Base>

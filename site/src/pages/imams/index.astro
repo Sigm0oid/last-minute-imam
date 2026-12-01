@@ -1,0 +1,13 @@
+---
+import FacetIndexPage from '../../layouts/FacetIndexPage.astro';
+import { bySpeaker, published } from '../../lib/khutbahs';
+
+const facets = bySpeaker(await published());
+---
+<FacetIndexPage
+  title="Imams"
+  base="/imams/"
+  intro="Each script follows the points of a public khutbah. Pick the speaker you trust."
+  description="Khutbah scripts listed by the imam or speaker whose khutbah they follow."
+  facets={facets}
+/>
