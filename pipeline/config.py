@@ -40,6 +40,8 @@ class Config:
   quran_script: str
   channels: list[Channel]
   every_n_weeks: int = 1
+  latest_per_channel: int = 3
+  max_age_days: int = 0  # 0 = no age limit
 
 
 def load_config(path: pathlib.Path | None = None) -> Config:
@@ -58,6 +60,8 @@ def load_config(path: pathlib.Path | None = None) -> Config:
       quran_script=p.get("quran_script", "imlaei"),
       channels=[Channel(**c) for c in raw.get("channels", [])],
       every_n_weeks=max(1, int(p.get("every_n_weeks", 1))),
+      latest_per_channel=max(1, int(p.get("latest_per_channel", 3))),
+      max_age_days=max(0, int(p.get("max_age_days", 0))),
   )
 
 

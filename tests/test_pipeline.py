@@ -29,6 +29,24 @@ class FilterTest(unittest.TestCase):
     self.assertEqual(got, [])
 
 
+class AgeFilterTest(unittest.TestCase):
+
+  NOW = datetime.datetime(2026, 12, 1, tzinfo=datetime.timezone.utc)
+
+  def _v(self, vid, published):
+    return youtube.Video(video_id=vid, title="Khutbah", published_at=published)
+
+  def test_zero_keeps_everything(self):
+    vids = [self._v("old", "2020-01-01T00:00:00Z")]
+    self.assertEqual(youtube.filter_by_age(vids, 0, self.NOW), vids)
+
+  def test_drops_older_than_limit(self):
+    vids = [self._v("new", "2026-11-20T00:00:00Z"), self._v("old", "2026-08-01T00:00:00Z"),
+            self._v("nodate", "")]
+    got = [x.video_id for x in youtube.filter_by_age(vids, 30, self.NOW)]
+    self.assertEqual(got, ["new", "nodate"])
+
+
 class AssembleTest(unittest.TestCase):
 
   DRAFT = {
@@ -82,6 +100,9 @@ class ConfigTest(unittest.TestCase):
     conf = cfg.load_config()
     self.assertTrue(conf.channels)
     self.assertGreaterEqual(conf.every_n_weeks, 1)
+    self.assertEqual(conf.lookback, 50)
+    self.assertGreaterEqual(conf.latest_per_channel, 1)
+    self.assertGreaterEqual(conf.max_age_days, 0)
     self.assertFalse(cfg.Channel("h", "n", "s", "PENDING").granted)
     self.assertTrue(cfg.Channel("h", "n", "s", "granted 2026-12-01").granted)
 

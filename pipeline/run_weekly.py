@@ -46,10 +46,11 @@ def find_candidates(conf: cfg.Config, done: dict, api_key: str, allow_pending: b
       log(f"- Skipped {ch.name}: permission is {ch.permission!r} (needs GRANTED)")
       continue
     pid = youtube.uploads_playlist_id(ch.handle, api_key)
+    uploads = youtube.recent_uploads(pid, api_key, conf.lookback)
     vids = youtube.filter_khutbahs(
-        youtube.recent_uploads(pid, api_key, conf.lookback), conf.title_include, conf.title_exclude
+        youtube.filter_by_age(uploads, conf.max_age_days), conf.title_include, conf.title_exclude
     )
-    latest = vids[:3]
+    latest = vids[:conf.latest_per_channel]
     for v in latest:
       status = "done" if v.video_id in known else "NEW"
       log(f"- {ch.name}: `{v.video_id}` {v.title} ({status})")
