@@ -1,0 +1,27 @@
+---
+// The big "This week" card on the home page.
+import { ayahRef, readMinutes, shortTitle, type Khutbah } from '../lib/khutbahs';
+
+interface Props {
+  entry: Khutbah;
+}
+const { entry } = Astro.props;
+const d = entry.data;
+const mins = readMinutes(entry.body);
+const href = `/khutbah/${entry.id}/`;
+const title = shortTitle(d.title);
+---
+<article class="this-week">
+  <p class="eyebrow">This week's khutbah</p>
+  <h2><a href={href}>{title}</a></h2>
+  <p class="meta">
+    {ayahRef(entry)}
+    <span class="dot" aria-hidden="true">·</span>{d.speaker}
+    {mins > 0 && <><span class="dot" aria-hidden="true">·</span>~{mins} min to deliver</>}
+  </p>
+  {d.summary && <p class="summary">{d.summary}</p>}
+  <div class="actions">
+    <a class="button" href={href} aria-label={`Read: ${title}`}>Read</a>
+    <a class="button secondary" href={`${href}?print=1`} aria-label={`Print: ${title}`}>Print</a>
+  </div>
+</article>

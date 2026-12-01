@@ -1,0 +1,13 @@
+---
+import FacetIndexPage from '../../layouts/FacetIndexPage.astro';
+import { bySurah, published } from '../../lib/khutbahs';
+
+const facets = bySurah(await published());
+---
+<FacetIndexPage
+  title="Surahs"
+  base="/surah/"
+  intro="Khutbahs listed by the surah of their main ayat."
+  description="Khutbah scripts listed by the surah of the main ayat."
+  facets={facets}
+/>

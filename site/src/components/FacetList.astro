@@ -1,0 +1,21 @@
+---
+// Grid of imams / channels / surahs with a count, linking to their list page.
+import type { Facet } from '../lib/khutbahs';
+
+interface Props {
+  facets: Facet[];
+  base: string; // e.g. '/imams/'
+}
+const { facets, base } = Astro.props;
+const plural = (n: number) => `${n} khutbah${n === 1 ? '' : 's'}`;
+---
+<ul class="facets">
+  {facets.map((f) => (
+    <li>
+      <a href={`${base}${f.slug}/`}>
+        <span>{f.name}</span>
+        <span class="count">{plural(f.items.length)}</span>
+      </a>
+    </li>
+  ))}
+</ul>

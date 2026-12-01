@@ -6,12 +6,18 @@ import { published } from '../../../lib/khutbahs';
 export async function getStaticPaths() {
   const list = await published();
   const shortIds = new Set((await getCollection('short')).map((s) => s.id));
-  return list.map((entry) => ({
+  // list is newest first: prev = newer, next = older.
+  return list.map((entry, i) => ({
     params: { slug: entry.id },
-    props: { entry, hasShort: shortIds.has(entry.id) },
+    props: {
+      entry,
+      hasShort: shortIds.has(entry.id),
+      prev: list[i - 1],
+      next: list[i + 1],
+    },
   }));
 }
 
-const { entry, hasShort } = Astro.props;
+const { entry, hasShort, prev, next } = Astro.props;
 ---
-<KhutbahPage entry={entry} slug={entry.id} version="full" hasShort={hasShort} />
+<KhutbahPage entry={entry} slug={entry.id} version="full" hasShort={hasShort} prev={prev} next={next} />

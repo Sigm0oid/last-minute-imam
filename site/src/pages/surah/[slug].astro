@@ -1,0 +1,20 @@
+---
+import FacetDetailPage from '../../layouts/FacetDetailPage.astro';
+import { bySurah, published, type Facet } from '../../lib/khutbahs';
+
+export async function getStaticPaths() {
+  return bySurah(await published()).map((facet) => ({
+    params: { slug: facet.slug },
+    props: { facet },
+  }));
+}
+
+const { facet } = Astro.props as { facet: Facet };
+---
+<FacetDetailPage
+  parentTitle="Surahs"
+  base="/surah/"
+  heading={`Khutbahs on Surat ${facet.name}`}
+  description={`Ready-to-read khutbah scripts in simple English on ayat from Surat ${facet.name}.`}
+  facet={facet}
+/>
