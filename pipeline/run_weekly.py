@@ -18,6 +18,7 @@ import sys
 
 from pipeline import assemble
 from pipeline import config as cfg
+from pipeline import hadith as hadith_mod
 from pipeline import lint as lint_mod
 from pipeline import quran
 from pipeline import youtube
@@ -88,6 +89,18 @@ def fill_sections(sections: list[dict], source, surahs: list[int] = (),
   return out, problems
 
 
+def check_hadith_bullets(
+    bullets: list[str],
+    collections: hadith_mod.CollectionSet | list[hadith_mod.Collection] | None,
+    min_score: float = cfg.DEFAULT_HADITH_MIN_SCORE,
+) -> list[str]:
+  """Cross-checks hadith bullets and formats PR checklist lines."""
+  return [
+      hadith_mod.format_check(h, hadith_mod.check(h, collections, min_score=min_score))
+      for h in bullets
+  ]
+
+
 def off_week(conf: cfg.Config, today: datetime.date) -> bool:
   """True when a scheduled run should skip because of every_n_weeks."""
   if conf.every_n_weeks <= 1 or os.environ.get("GITHUB_EVENT_NAME") != "schedule":
@@ -156,6 +169,7 @@ def main(argv: list[str] | None = None) -> int:
   from pipeline import draft as draft_mod  # pylint: disable=g-import-not-at-top
 
   source = quran.QuranComSource(conf.quran_script, cfg.CACHE_DIR)
+  hadith_collections: hadith_mod.CollectionSet | None = None
   titles = []
   failed = []
   transcript = args.transcript.read_text(encoding="utf-8") if args.transcript else None
@@ -209,9 +223,18 @@ def main(argv: list[str] | None = None) -> int:
         "- Subtitles: " + " · ".join(s["subtitle"] for s in full), "",
         "### Please check before merging", "",
     ]
+    hadith_items = list(dict.fromkeys(hadith_full + hadith_short))
+    if hadith_items and hadith_collections is None:
+      try:
+        hadith_collections = hadith_mod.load_collections(
+            conf.hadith_collections, cache_dir=cfg.CACHE_DIR / "hadith"
+        )
+      except Exception:  # pylint: disable=broad-except
+        hadith_collections = hadith_mod.CollectionSet([], failed=conf.hadith_collections)
+
     checks = (
         [f"- [ ] Hinted Arabic: {h}" for h in d.get("hinted_arabic", [])]
-        + [f"- [ ] Hadith (verify on sunnah.com): {h}" for h in dict.fromkeys(hadith_full + hadith_short)]
+        + check_hadith_bullets(hadith_items, hadith_collections, min_score=conf.hadith_min_score)
         + [f"- [ ] {p}" for p in dict.fromkeys(probs_full + probs_short)]
         + [f"- [ ] Lint: {w}" for w in warnings]
     )

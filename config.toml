@@ -31,6 +31,12 @@ title_exclude = '(?i)\b(highlights?|shorts?|clip|trailer)\b'
 # or "uthmani" (mushaf spelling).
 quran_script = "imlaei"
 
+[hadith]
+# Collections from fawazahmed0/hadith-api used to cross-check hadith.
+collections = ["bukhari", "muslim", "abudawud", "tirmidhi", "nasai", "ibnmajah", "malik"]
+# Minimum similarity (0-1) to call a hadith "found".
+min_score = 0.8
+
 # One block per channel. The pipeline only drafts from channels whose
 # permission starts with "GRANTED". Keep the email proof somewhere safe.
 [[channels]]

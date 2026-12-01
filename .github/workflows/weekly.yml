@@ -40,6 +40,12 @@ jobs:
           path: .cache/quran
           key: quran-${{ hashFiles('config.toml') }}
 
+      - name: Cache hadith collections
+        uses: actions/cache@v6
+        with:
+          path: .cache/hadith
+          key: hadith-v1
+
       - name: Draft new khutbahs
         id: run
         env:

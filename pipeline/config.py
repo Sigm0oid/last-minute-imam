@@ -14,6 +14,11 @@ DONE_FILE = ROOT / "data" / "done.json"
 PROMPT_DIR = ROOT / "pipeline" / "prompt"
 CACHE_DIR = ROOT / ".cache"
 
+DEFAULT_HADITH_COLLECTIONS = (
+    "bukhari", "muslim", "abudawud", "tirmidhi", "nasai", "ibnmajah", "malik",
+)
+DEFAULT_HADITH_MIN_SCORE = 0.8
+
 
 @dataclasses.dataclass
 class Channel:
@@ -42,12 +47,17 @@ class Config:
   every_n_weeks: int = 1
   latest_per_channel: int = 3
   max_age_days: int = 0  # 0 = no age limit
+  hadith_collections: list[str] = dataclasses.field(
+      default_factory=lambda: list(DEFAULT_HADITH_COLLECTIONS)
+  )
+  hadith_min_score: float = DEFAULT_HADITH_MIN_SCORE
 
 
 def load_config(path: pathlib.Path | None = None) -> Config:
   path = path or ROOT / "config.toml"
   raw = tomllib.loads(path.read_text(encoding="utf-8"))
   p = raw.get("pipeline", {})
+  h = raw.get("hadith", {})
   return Config(
       site_name=raw["site"]["name"],
       site_url=raw["site"]["url"].rstrip("/"),
@@ -62,6 +72,8 @@ def load_config(path: pathlib.Path | None = None) -> Config:
       every_n_weeks=max(1, int(p.get("every_n_weeks", 1))),
       latest_per_channel=max(1, int(p.get("latest_per_channel", 3))),
       max_age_days=max(0, int(p.get("max_age_days", 0))),
+      hadith_collections=list(h.get("collections", DEFAULT_HADITH_COLLECTIONS)),
+      hadith_min_score=float(h.get("min_score", DEFAULT_HADITH_MIN_SCORE)),
   )
 
 
