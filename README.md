@@ -1,15 +1,15 @@
 # Last-Minute Imam
 
-Ready-to-read Jumu'ah khutbah scripts, made every week from recent YouTube khutbahs.
+Ready-to-read Jumu'ah khutbah scripts, drafted automatically from recent YouTube khutbahs.
 
-Every Wednesday night a GitHub Action finds new khutbahs on the channels you allowed. Gemini drafts a script in simple English. The Quran text is filled in from Quran.com by reference, never typed by the AI. Then a draft pull request lands for you to review. When you merge it, the site, the PDFs and the newsletter drafts go out.
+Every two weeks on Wednesday night (configurable via `every_n_weeks` in `config.toml`), a GitHub Action finds new khutbahs on the channels you allowed. Gemini drafts full and ~10-minute scripts in simple English. [pipeline/quran.py](pipeline/quran.py) fills in and cross-checks every Quran quote against Quran.com (verifying ayah numbers, fixing minor spelling slips or wrong references, and checking any directly typed Arabic). A draft pull request lands for you to review — when you merge it, the site, PDFs, and newsletter drafts go out.
 
 ```mermaid
 flowchart LR
-  A["Wed cron (GitHub Actions)"] --> B["YouTube Data API"]
+  A["Wed cron (every 2 weeks)"] --> B["YouTube Data API"]
   B --> C["Gemini API (YouTube URL)"]
-  C --> D["Quran.com API fills ayat"]
-  D --> E["Draft PR: you review the Arabic"]
+  C --> D["Quran.com API fills & cross-checks ayat"]
+  D --> E["Draft PR: you review fixes & Arabic"]
   E -->|merge| F["Astro build + PDFs"]
   F --> G["Cloudflare Pages + R2"]
   F --> H["Buttondown drafts"]
@@ -24,7 +24,7 @@ flowchart LR
 ## Repo layout
 
 ```text
-config.toml            channels, model, title filter, Quran script
+config.toml            channels, cadence (every_n_weeks), model, title filter, Quran script
 pipeline/              Python: weekly run, Gemini draft, Quran fill, lint, PDFs, newsletter
   prompt/              style rules + fixed opening, closing, second khutbah (edit these freely)
 content/khutbahs/      full scripts (markdown, written by the pipeline, edited by you)
@@ -77,18 +77,21 @@ npx wrangler pages secret put BUTTONDOWN_API_KEY --project-name last-minute-imam
 
 Check that the R2 binding `PDFS` (from `site/wrangler.toml`) shows up under Settings > Bindings.
 
-## Weekly flow
+## Publishing flow
 
-1. **Wednesday 22:00 UTC, every two weeks**: `weekly.yml` fires every Wednesday, but with `every_n_weeks = 2` in `config.toml` scheduled runs only work on even ISO weeks. Set it to 1 for every week. If something is new, you get a draft PR named "Khutbah drafts: ...".
+1. **Wednesday 22:00 UTC, every two weeks**: `weekly.yml` fires every Wednesday, but with `every_n_weeks = 2` in `config.toml` scheduled runs only work on even ISO weeks. Set it to `1` for every week. If something is new, you get a draft PR named "Khutbah drafts: ...".
 2. **You review**: the PR description lists hinted Arabic, hadith to verify, Quran references and spelling it fixed, Arabic it couldn't match, and style warnings. Edit the markdown right in the PR if you need to.
 3. **Merge**: `deploy.yml` builds the PDFs, uploads them to R2, deploys the site, and creates two Buttondown drafts: public, and supporters with signed PDF links.
 4. **Thursday**: in Buttondown, send the public draft to everyone and the supporters draft to the `supporter` + `masjid` tags.
 
-Run it by hand: Actions > Weekly khutbah drafts > Run workflow (you can give a video ID). Manual runs ignore `every_n_weeks`.
+Run it manually any time (ignores `every_n_weeks`):
 
-If one video fails (private, too long, quota), the others still get drafted and the failed one is retried next run. The job only fails, and GitHub emails you, when nothing could be drafted.
+- **GitHub Actions UI**: Actions > **Weekly khutbah drafts** > **Run workflow** (optionally enter a YouTube `video_id`).
+- **Locally**: `python -m pipeline.run_weekly` (add `--dry-run`, `--video-id <ID>`, or `--allow-pending` for testing).
 
-If you close a PR without merging, its video IDs aren't saved in `data/done.json`, so they come back next week. To skip a video for good, add its ID to `data/done.json` by hand.
+If one video fails (private, too long, quota), the others still get drafted and the failed one is retried on the next run. The job only fails, and GitHub emails you, when nothing could be drafted.
+
+If you close a PR without merging, its video IDs aren't saved in `data/done.json`, so they come back on the next run. To skip a video for good, add its ID to `data/done.json` by hand.
 
 ## Local development
 
