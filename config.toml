@@ -48,5 +48,5 @@ permission = "GRANTED 2026-12-01"   # add how it was given, e.g. "by email from 
 [[channels]]
 handle = "@yaqeeninstituteofficial"
 name = "Yaqeen Institute"
-speaker = "Various"
+speaker = "Various"   # "Various": the speaker is read from each video title ("Khutbah by Sh. X" -> "X")
 permission = "PENDING"

@@ -1,5 +1,6 @@
 ---
-// Khutbahs grouped under a "Jumu'ah <date>" heading per week, newest first.
+// Khutbahs grouped under a "Week of <date>" heading, newest first.
+import { getCollection } from 'astro:content';
 import KhutbahCard from './KhutbahCard.astro';
 import { groupByWeek, isoDate, type Khutbah } from '../lib/khutbahs';
 
@@ -9,14 +10,17 @@ interface Props {
 }
 const { list, showSpeaker = true } = Astro.props;
 const weeks = groupByWeek(list);
+// Which khutbahs also have a short version (rows link to both).
+const shortIds = new Set((await getCollection('short')).map((s) => s.id));
 ---
 {weeks.map((w) => (
-  <section class="week" aria-labelledby={`week-${isoDate(w.friday)}`}>
-    <h2 class="section-title" id={`week-${isoDate(w.friday)}`}>
-      <time datetime={isoDate(w.friday)}>{w.label}</time>
+  <section class="week" aria-labelledby={`week-${isoDate(w.start)}`}>
+    <h2 class="week-head" id={`week-${isoDate(w.start)}`}>
+      <time datetime={isoDate(w.start)}>{w.label}</time>
+      <span class="count">{w.items.length} script{w.items.length === 1 ? '' : 's'}</span>
     </h2>
     <ul class="list">
-      {w.items.map((e) => <KhutbahCard entry={e} showSpeaker={showSpeaker} />)}
+      {w.items.map((e) => <KhutbahCard entry={e} showSpeaker={showSpeaker} hasShort={shortIds.has(e.id)} />)}
     </ul>
   </section>
 ))}

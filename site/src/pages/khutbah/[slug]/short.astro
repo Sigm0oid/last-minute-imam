@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import KhutbahPage from '../../../layouts/KhutbahPage.astro';
-import { published } from '../../../lib/khutbahs';
+import { published, readMinutes } from '../../../lib/khutbahs';
 
 export async function getStaticPaths() {
   const list = await published();
@@ -14,11 +14,11 @@ export async function getStaticPaths() {
       const i = index.get(entry.id)!;
       return {
         params: { slug: entry.id },
-        props: { entry, prev: list[i - 1], next: list[i + 1] },
+        props: { entry, fullMins: readMinutes(list[i].body), prev: list[i - 1], next: list[i + 1] },
       };
     });
 }
 
-const { entry, prev, next } = Astro.props;
+const { entry, fullMins, prev, next } = Astro.props;
 ---
-<KhutbahPage entry={entry} slug={entry.id} version="short" hasShort={true} prev={prev} next={next} />
+<KhutbahPage entry={entry} slug={entry.id} version="short" hasShort={true} fullMins={fullMins} prev={prev} next={next} />

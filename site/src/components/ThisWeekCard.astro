@@ -1,27 +1,53 @@
 ---
-// The big "This week" card on the home page.
-import { ayahRef, readMinutes, shortTitle, type Khutbah } from '../lib/khutbahs';
+// The "Latest khutbah" block on the home page: title, summary, date, minutes for
+// both versions, actions, and the main ayah set large beside it.
+import { creditName, formatDate, isoDate, mainAyah, readMinutes, refLabel, shortTitle, type Khutbah } from '../lib/khutbahs';
 
 interface Props {
   entry: Khutbah;
+  /** Delivery minutes of the short version, if there is one. */
+  shortMins?: number;
 }
-const { entry } = Astro.props;
+const { entry, shortMins } = Astro.props;
 const d = entry.data;
 const mins = readMinutes(entry.body);
 const href = `/khutbah/${entry.id}/`;
 const title = shortTitle(d.title);
+const ref = refLabel(entry);
+// The first ayah quoted in the script, shown only when it fits the card. Its own
+// Arabic reference is the caption (the first ayah is not always the title surah).
+const found = mainAyah(entry.body);
+const ayah = found && found.text.length <= 320 ? found : undefined;
+const refParts = ayah ? ayah.ref.split(/([0-9][0-9\-–]*)/) : [];
 ---
-<article class="this-week">
-  <p class="eyebrow">This week's khutbah</p>
-  <h2><a href={href}>{title}</a></h2>
-  <p class="meta">
-    {ayahRef(entry)}
-    <span class="dot" aria-hidden="true">·</span>{d.speaker}
-    {mins > 0 && <><span class="dot" aria-hidden="true">·</span>~{mins} min to deliver</>}
-  </p>
-  {d.summary && <p class="summary">{d.summary}</p>}
-  <div class="actions">
-    <a class="button" href={href} aria-label={`Read: ${title}`}>Read</a>
-    <a class="button secondary" href={`${href}?print=1`} aria-label={`Print: ${title}`}>Print</a>
+<section class:list={['this-week', { 'no-ayah': !ayah }]} aria-labelledby="this-week-title">
+  <div>
+    <p class="eyebrow">Latest khutbah<span class="sep" aria-hidden="true">·</span>{ref}</p>
+    <h2 id="this-week-title"><a href={href}>{title}</a></h2>
+    {d.summary && <p class="summary">{d.summary}</p>}
+    <p class="meta">
+      From {creditName(d)}<span class="sep" aria-hidden="true">·</span><time datetime={isoDate(d.date)}>{formatDate(d.date)}</time>
+      {mins > 0 && <><span class="sep" aria-hidden="true">·</span>~{mins} min full</>}
+      {shortMins ? <><span class="sep" aria-hidden="true">·</span>~{shortMins} min short</> : null}
+    </p>
+    <div class="actions">
+      <a class="button" href={href}>Read the full khutbah<span class="sr-only">: {title}</span></a>
+      {shortMins ? (
+        <a class="button secondary" href={`${href}short/`}>
+          Short version<span class="sr-only">: {title}</span> <span class="sub">~{shortMins} min</span>
+        </a>
+      ) : null}
+      <a class="print-link" href={`${href}?print=1`}>Print<span class="sr-only">: {title}</span></a>
+    </div>
   </div>
-</article>
+  {ayah && (
+    <figure class="ayah-card">
+      <blockquote>
+        <p lang="ar" dir="rtl">{ayah.text}</p>
+      </blockquote>
+      <figcaption class="ayah-ref" lang="ar" dir="rtl">
+        {refParts.map((part, i) => (i % 2 === 1 ? <bdi dir="ltr">{part}</bdi> : part))}
+      </figcaption>
+    </figure>
+  )}
+</section>

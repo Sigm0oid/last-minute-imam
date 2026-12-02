@@ -3,76 +3,76 @@ import Base from '../layouts/Base.astro';
 import { SITE } from '../../site.config.mjs';
 ---
 <Base title="About" description={`Why ${SITE.name} exists and how each khutbah script is made`}>
-  <article class="prose">
+  <article class="prose about">
+    <p class="eyebrow">About</p>
     <h1>About {SITE.name}</h1>
+
+    <h2>Why this site exists</h2>
     <p>
-      Many Muslims in English-speaking countries step up to lead Jumu'ah in universities, offices,
-      or hospitals—often between classes, meetings, or shifts, and sometimes on short notice.
-      {SITE.name} is built for them: ready-to-read khutbah scripts in clear, simple English that
-      you can walk up and deliver with confidence.
+      In many Western, English-speaking countries, getting to Jumu'ah is not easy. The nearest masjid
+      can be kilometres away from work. So people pray on site, at the office, the hospital or the
+      university, and one colleague gives the khutbah.
     </p>
     <p>
-      Every script is adapted from sources I am confident in for their reliability and the quality
-      of their khutbahs, such as Bayyinah Institute and Yaqeen Institute.
+      Most of us then turn to online sources, often YouTube. You pick a topic, find a good talk, and
+      spend hours turning it into a written khutbah. Most sources don't offer a written version.
+      YouTube's transcript alone isn't enough: the Arabic comes out garbled, there is no structure, and
+      there are ads in the middle.
     </p>
 
-    <h2>How each script is made</h2>
+    <h2>Less toil</h2>
     <p>
-      The workflow is open source on
-      <a href="https://github.com/Sigm0oid/last-minute-imam" target="_blank" rel="noopener noreferrer">GitHub</a>.
-      Here is how each khutbah goes from a recorded talk to a script on this site:
+      This site exists to remove that toil. The idea comes from an SRE principle: eliminate toil. Toil
+      is work that is manual, repetitive and could be automated. Read more:
+      <a href="https://sre.google/workbook/eliminating-toil/" rel="noopener noreferrer">Eliminating Toil</a>.
     </p>
+    <p>
+      Turning the same kind of video into the same kind of script, every week, is toil. So we automated
+      it, and kept a human in the loop.
+    </p>
+
+    <h2>How it works</h2>
     <ul>
+      <li>The sources are a short list of trusted channels, set in a config file.</li>
       <li>
-        Scripts are drafted with AI from recent khutbahs in our own simple English, following the
-        speaker's points in the same order.
+        Every week, the pipeline fetches recent khutbahs and drafts a script in simple English with AI,
+        following the speaker's points in order.
       </li>
-      <li>
-        Every Quran verse is pulled from and verified against
-        <a href="https://quran.com" target="_blank" rel="noopener noreferrer">Quran.com</a>—ayah
-        numbers are cross-checked automatically against the surah text, and any unverified Arabic is
-        flagged.
-      </li>
-      <li>
-        Every script is reviewed by a human—checking flagged fixes and hadith references—before it
-        is published.
-      </li>
-      <li>
-        Each script includes the usual opening, the first khutbah, and the second khutbah with duas,
-        in both a full version and a short (~10-minute) version.
-      </li>
+      <li>Each khutbah comes in two versions: full and short.</li>
+      <li>Every Quran ayah is checked against Quran.com, and every hadith is cross-checked.</li>
+      <li>A human reviews each script before it is published.</li>
     </ul>
+    <p>
+      For the technical details, see the code on
+      <a href="https://github.com/Sigm0oid/last-minute-imam" rel="noopener noreferrer">GitHub</a>.
+    </p>
 
     <h2>Credits</h2>
     <p>
-      All ideas belong to the original speakers. Every script links back to the original video—please
-      watch it and support their work. If you are a speaker or channel and would like anything
-      changed or removed, email <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.
+      All ideas belong to the original speakers. Every script links back to the original video, so
+      please watch it and support their work. If you are a speaker or a channel and want something
+      changed or removed, <a href={`mailto:${SITE.contactEmail}`}>email me</a>.
     </p>
 
-    <h2>Please check before Friday</h2>
+    <h2>Please read it before Friday</h2>
     <p>
-      We do our best, but mistakes can still happen. Please read the script once before you deliver
-      it, especially the Arabic, and let me know if you spot anything that needs fixing.
+      We do our best, but mistakes can still happen. Read the script once before you deliver it,
+      especially the Arabic, and tell me if anything needs fixing.
     </p>
 
-    <h2>About me &amp; Contact</h2>
+    <h2>Feedback</h2>
     <p>
-      Hi, I'm Hamza. I built {SITE.name} to make it a little easier for anyone leading Jumu'ah at
-      their university, office, or hospital to share a thoughtful, reliable reminder without
-      stressing over preparation.
+      Found a mistake, or have an idea? Email me at
+      <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>, or send a pull request on
+      <a href="https://github.com/Sigm0oid/last-minute-imam" rel="noopener noreferrer">GitHub</a>.
     </p>
+
+    <h2>Free</h2>
     <p>
-      Have feedback, a mistake to report, or just want to say salam? Reach out anytime:
+      This site is 100% free and a volunteer effort. A subscription may be considered in the future
+      only if the AI pipeline costs rise a lot.
     </p>
-    <ul>
-      <li>
-        Email: <a href="mailto:elrhibihamza@gmail.com">elrhibihamza@gmail.com</a>
-      </li>
-      <li>
-        LinkedIn:
-        <a href="https://www.linkedin.com/in/rhibi-hamza/" target="_blank" rel="noopener noreferrer">linkedin.com/in/rhibi-hamza</a>
-      </li>
-    </ul>
+
+    <p class="signature">— Hamza</p>
   </article>
 </Base>

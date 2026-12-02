@@ -11,12 +11,12 @@ const crumbs = [
   { name: 'Khutbahs', path: '/khutbahs/' },
 ];
 ---
-<Base title="All khutbahs" description="Every khutbah script on Last-Minute Imam, grouped by the Friday it was written for.">
+<Base title="All khutbahs" description="Every khutbah script on Last-Minute Imam, grouped by week.">
   <BreadcrumbJsonLd slot="head" crumbs={crumbs} />
   <Breadcrumbs crumbs={crumbs} />
   <header class="page-head">
     <h1>All khutbahs</h1>
-    <p>{list.length} scripts, newest first, grouped by Jumu'ah. <a href="/browse/">Browse by imam, channel or surah</a>.</p>
+    <p>{list.length} scripts, newest first, grouped by week. <a href="/browse/">Browse by imam, channel or surah</a>.</p>
   </header>
   <WeekList list={list} />
 </Base>

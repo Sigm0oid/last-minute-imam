@@ -5,12 +5,12 @@ surah: ""
 ayat: ""
 mainAyat: []
 summary: "Through five remarkable stories from the caliphate of Umar ibn al-Khattab, this khutbah shows how true strength only becomes a force for good when turned inward through self-discipline, fairness, compassion, and dependence on Allah."
-speaker: "Various"
+speaker: "Mohammad Elshinawy"
 channel: "Yaqeen Institute"
 videoId: "teykwhbzshY"
 videoUrl: "https://www.youtube.com/watch?v=teykwhbzshY"
 videoTitle: "When Strength and Self-Discipline Join Forces | Khutbah by Sh. Mohammad Elshinawy"
-date: "2026-12-01"
+date: "2026-10-30"
 draft: false
 tags: ["umar-ibn-al-khattab", "justice", "compassion", "self-discipline", "leadership"]
 version: "short"

@@ -1,23 +1,27 @@
 ---
 import { getCollection } from 'astro:content';
 import KhutbahPage from '../../../layouts/KhutbahPage.astro';
-import { published } from '../../../lib/khutbahs';
+import { published, readMinutes } from '../../../lib/khutbahs';
 
 export async function getStaticPaths() {
   const list = await published();
-  const shortIds = new Set((await getCollection('short')).map((s) => s.id));
+  const shorts = new Map((await getCollection('short')).map((s) => [s.id, s]));
   // list is newest first: prev = newer, next = older.
-  return list.map((entry, i) => ({
-    params: { slug: entry.id },
-    props: {
-      entry,
-      hasShort: shortIds.has(entry.id),
-      prev: list[i - 1],
-      next: list[i + 1],
-    },
-  }));
+  return list.map((entry, i) => {
+    const short = shorts.get(entry.id);
+    return {
+      params: { slug: entry.id },
+      props: {
+        entry,
+        hasShort: Boolean(short),
+        shortMins: short ? readMinutes(short.body) : undefined,
+        prev: list[i - 1],
+        next: list[i + 1],
+      },
+    };
+  });
 }
 
-const { entry, hasShort, prev, next } = Astro.props;
+const { entry, hasShort, shortMins, prev, next } = Astro.props;
 ---
-<KhutbahPage entry={entry} slug={entry.id} version="full" hasShort={hasShort} prev={prev} next={next} />
+<KhutbahPage entry={entry} slug={entry.id} version="full" hasShort={hasShort} shortMins={shortMins} prev={prev} next={next} />

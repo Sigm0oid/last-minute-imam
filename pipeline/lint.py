@@ -17,8 +17,15 @@ HARD_WORDS = re.compile(
 )
 
 
+def has_no_surah(draft: dict) -> bool:
+  """True when the draft says the talk has no main surah (surah_en is "")."""
+  return "surah_en" in draft and not (draft.get("surah_en") or "").strip() \
+      and not draft.get("main_ayat")
+
+
 def lint(draft: dict) -> list[str]:
   msgs: list[str] = []
+  no_surah = has_no_surah(draft)
   for key in ("sections", "short_sections"):
     sections = draft.get(key) or []
     label = "full" if key == "sections" else "short"
@@ -26,7 +33,8 @@ def lint(draft: dict) -> list[str]:
       msgs.append(f"[{label}] no sections")
       continue
     first = sections[0]["subtitle"].strip().lower()
-    if not first.startswith(("the ayah", "the ayat")):
+    # A khutbah with no main surah is fine and has no "The ayah" section.
+    if not no_surah and not first.startswith(("the ayah", "the ayat")):
       msgs.append(f"[{label}] first section should be 'The ayah' / 'The ayat', got {sections[0]['subtitle']!r}")
     for s in sections:
       n = len(s["bullets"])

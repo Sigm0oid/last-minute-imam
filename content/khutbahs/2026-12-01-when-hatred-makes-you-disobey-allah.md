@@ -10,7 +10,7 @@ channel: "Bayyinah Institute"
 videoId: "bNhh8kJljL8"
 videoUrl: "https://www.youtube.com/watch?v=bNhh8kJljL8"
 videoTitle: "When Hatred Makes You Disobey Allah | Khutbah By Ustadh Nouman Ali Khan"
-date: "2026-12-01"
+date: "2026-11-13"
 draft: false
 tags: ["ego", "hajj", "iman", "family", "shaitan"]
 version: "full"
