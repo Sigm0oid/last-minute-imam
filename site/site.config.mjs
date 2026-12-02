@@ -8,8 +8,8 @@ export const SITE = {
   contactEmail: 'elrhibihamza@gmail.com',
   // SEO / social defaults (files live in site/public/).
   locale: 'en_GB', // og:locale uses language_TERRITORY; dates on the site are en-GB
-  themeColor: '#0b5d4b',
-  themeColorDark: '#121614', // matches the dark-mode background in global.css
+  themeColor: '#f8f5ee', // light paper (global.css --paper)
+  themeColorDark: '#0f1420', // Lantern midnight (global.css dark --paper)
   ogImage: '/og-default.png', // 1200x630
   logo: '/icon-512.png', // 512x512, used as the Organization logo in JSON-LD
   // Set to a path like '/search/?q={search_term_string}' only if a search page exists;

@@ -15,6 +15,7 @@ You are given one recorded khutbah video. Watch and listen to the whole talk bef
 - Every 4-6 bullets go under a short subtitle that says what that part is about.
   Good subtitles: "Half the story is dangerous", "Step two: hold on to the rope together".
 - The first section's subtitle is "The ayah" (one ayah) or "The ayat" (several). It holds the main ayat.
+  If the talk has no main surah (for example it is built on stories or hadith), skip this section.
 - The last section sums up the main lesson in 3-5 simple bullets.
 
 # Quran: NEVER type ayat yourself
@@ -49,6 +50,8 @@ Every time you want Quran text, write a placeholder. The system replaces it with
 - surah_en: the main surah in English, like "Al-Baqarah".
 - ayat_label: the main ayat, like "204-208".
 - main_ayat: the main ayat as references, like ["2:204-208"].
+- No main surah: if the talk is not built on one surah, write "" for surah_en and ayat_label
+  and [] for main_ayat. Never guess a surah just to fill these fields.
 - summary: 1-2 simple sentences for the website card.
 - hinted_arabic: every Arabic text (ayah or hadith) you added that the speaker only hinted at, with its reference.
 - tags: 2-5 lowercase topic tags, like ["ego", "hajj", "family"].

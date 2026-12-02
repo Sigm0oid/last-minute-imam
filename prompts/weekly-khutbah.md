@@ -40,7 +40,12 @@ This file is the full instruction set for the weekly khutbah run. An agent (Anti
 
 ## Step 3: write two files per video
 
-Both files use the same file name and the same front matter, except `version`. Before writing, open 2-3 existing files in `content/khutbahs/` and the schema in `site/src/content.config.ts`, and copy the file naming and front matter fields exactly. Take `speaker` and `channel` from that video's `[[channels]]` block. If the folder is empty, name the file `<YYYY-MM-DD>-<short-slug>.md`. The front matter must hold at least: video ID, current video title, YouTube URL, main ayat, and today's date.
+Both files use the same file name and the same front matter, except `version`. Before writing, open 2-3 existing files in `content/khutbahs/` and the schema in `site/src/content.config.ts`, and copy the file naming and front matter fields exactly. If the folder is empty, name the file `<YYYY-MM-DD>-<short-slug>.md`, where the date is the video's upload date. The front matter must hold at least: video ID, current video title, YouTube URL, main ayat, surah, ayat, speaker, channel and date.
+
+- `date`: the video's **upload date**, never today's date. Get it with `yt-dlp --skip-download --print "%(id)s %(upload_date)s" <video URL>` and turn `YYYYMMDD` into `YYYY-MM-DD` (example: `20261121` becomes `2026-11-21`). Use the same date as the file name prefix of new files. Never rename existing files.
+- `channel`: the `name` of that video's `[[channels]]` block.
+- `speaker`: the `speaker` of that block. Never write `Various` (or `Unknown`). If the block says `Various`, take the speaker from the video title (for example `... | Khutbah by Sh. Mohammad Elshinawy` gives `Mohammad Elshinawy`; `... | Khutbah By Ustadh Nouman Ali Khan` gives `Nouman Ali Khan`). Drop titles like Sh., Shaykh, Ustadh, Imam, Dr., the same way the existing files do. If the title names nobody, use the channel name.
+- `surah` and `ayat`: the main surah and ayat. If the talk has no main surah (for example it is built on stories or hadith), write `surah: ""`, `ayat: ""` and `mainAyat: []`, keep both keys, and leave the surah out of the title. The site shows "No surah". Never guess a surah to fill them. Such a khutbah has no "The ayah" section.
 
 ### Full version: `content/khutbahs/<name>.md` (`version: "full"`)
 
@@ -64,7 +69,7 @@ This is the script I read out loud. Same rules as before:
 - Arabic: in Arabic script with full tashkeel, the same cross-checked text as in the full version. Never change, simplify, or translate the Arabic. Quran ayat with the surah and ayah number (example: – آل عمران: 139). Hadith in Arabic.
 - Keep Islamic words as they are: Allah, ﷺ, عليه السلام, رَضِيَ اللهُ عَنْهُ, iman, taqwa, Sahaba, Ansar, shuhada, munafiq, etc.
 - Every 4-6 bullets, put them under a short subtitle (`###` heading) that says what that part is about.
-- The first section is "### The ayah" (or "### The ayat") with the main ayat in Arabic.
+- The first section is "### The ayah" (or "### The ayat") with the main ayat in Arabic. Skip it only when the talk has no main surah (see above).
 - The last section sums up the main lesson in a few simple bullets.
 - Layout: front matter, `# Khutbah: <topic>`, then the subtitled sections only. No opening dua, no closing dua, no second khutbah, and no intro or outro.
 

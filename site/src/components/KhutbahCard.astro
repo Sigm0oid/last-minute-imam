@@ -1,9 +1,12 @@
 ---
-// One khutbah in a list: title, surah + ayat, speaker, read time.
+// One khutbah in a ruled list: title, meta line (date, surah + ayat, speaker or
+// channel, delivery minutes), a two-line summary, and Full / Short links.
 import {
-  ayahRef,
+  creditName,
   formatDate,
+  hasNamedSpeaker,
   readMinutes,
+  refLabel,
   shortTitle,
   slugify,
   type Khutbah,
@@ -15,18 +18,35 @@ interface Props {
   showSpeaker?: boolean;
   /** Show the date (used on lists that are not grouped by week). */
   showDate?: boolean;
+  /** A short version exists at /khutbah/<id>/short/. */
+  hasShort?: boolean;
 }
-const { entry, showSpeaker = true, showDate = false } = Astro.props;
+const { entry, showSpeaker = true, showDate = false, hasShort = false } = Astro.props;
 const d = entry.data;
 const mins = readMinutes(entry.body);
+const title = shortTitle(d.title);
+const href = `/khutbah/${entry.id}/`;
+const ref = refLabel(entry); // never empty: "No surah" when there is none
+const surahSlug = slugify(d.surah);
+// "Various" is not a person: link the channel instead.
+const credit = hasNamedSpeaker(d)
+  ? { name: d.speaker, href: `/imams/${slugify(d.speaker)}/` }
+  : { name: creditName(d), href: `/channels/${slugify(d.channel)}/` };
+const sep = '·';
+const withCredit = showSpeaker && Boolean(credit.name);
 ---
 <li class="row">
-  <h3><a href={`/khutbah/${entry.id}/`}>{shortTitle(d.title)}</a></h3>
+  <h3><a href={href}>{title}</a></h3>
   <p class="meta">
-    {showDate && <><time datetime={d.date.toISOString()}>{formatDate(d.date)}</time><span class="dot" aria-hidden="true">·</span></>}
-    {slugify(d.surah) ? <a href={`/surah/${slugify(d.surah)}/`}>{ayahRef(entry)}</a> : ayahRef(entry)}
-    {showSpeaker && <><span class="dot" aria-hidden="true">·</span><a href={`/imams/${slugify(d.speaker)}/`}>{d.speaker}</a></>}
-    {mins > 0 && <><span class="dot" aria-hidden="true">·</span>~{mins} min</>}
+    {showDate && <time datetime={d.date.toISOString()}>{formatDate(d.date)}</time>}
+    {showDate && <span class="dot" aria-hidden="true">{sep}</span>}
+    {surahSlug ? <a href={`/surah/${surahSlug}/`}>{ref}</a> : <span>{ref}</span>}
+    {withCredit && <><span class="dot" aria-hidden="true">{sep}</span><a href={credit.href}>{credit.name}</a></>}
+    {mins > 0 && <><span class="dot" aria-hidden="true">{sep}</span>~{mins} min</>}
   </p>
-  {d.summary && <p>{d.summary}</p>}
+  {d.summary && <p class="summary">{d.summary}</p>}
+  <p class="versions no-print">
+    <a href={href}>Full<span class="sr-only">: {title}</span></a>
+    {hasShort && <a href={`${href}short/`}>Short<span class="sr-only">: {title}</span></a>}
+  </p>
 </li>

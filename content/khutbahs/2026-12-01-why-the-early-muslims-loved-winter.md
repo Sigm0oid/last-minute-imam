@@ -5,7 +5,7 @@ surah: "As-Sajdah"
 ayat: "16-17"
 mainAyat: ["32:16-17"]
 summary: "Drawing from Surat As-Sajdah 16-17, authentic hadiths, and the sayings of the early Muslims, this khutbah explains why winter is the believer's spring: long nights for qiyam al-layl and short days for fasting."
-speaker: "Various"
+speaker: "Mohammad Elshinawy"
 channel: "Yaqeen Institute"
 videoId: "Zv5jdWtBr-g"
 videoUrl: "https://www.youtube.com/watch?v=Zv5jdWtBr-g"

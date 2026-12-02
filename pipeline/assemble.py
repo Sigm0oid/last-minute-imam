@@ -22,8 +22,49 @@ def make_slug(date: datetime.date, topic: str) -> str:
   return f"{date.isoformat()}-{slugify(topic)}"
 
 
+def upload_date(published_at: str, fallback: datetime.date) -> datetime.date:
+  """Date part of the video's upload time (ISO 8601 or yt-dlp YYYYMMDD)."""
+  s = (published_at or "").strip()
+  for text, fmt in ((s[:10], "%Y-%m-%d"), (s[:8], "%Y%m%d")):
+    try:
+      return datetime.datetime.strptime(text, fmt).date()
+    except ValueError:
+      pass
+  return fallback
+
+
+# Placeholder speakers that must never reach the site.
+PLACEHOLDER_SPEAKERS = {"", "various", "unknown"}
+# Honorifics are dropped because the site lists plain names ("Nouman Ali Khan").
+_HONORIFIC = (
+    r"(?:sh|shk|shaykh|shaikh|sheikh|sheikha|shaykha|ustadh|ustadha|ustadhah|ustaz|"
+    r"imam|dr|mufti|br|sr|brother|sister|prof|professor|hafiz|qari|maulana|mawlana|moulana)\.?"
+)
+_HONORIFIC_RE = re.compile(rf"(?i)^(?:{_HONORIFIC}\s+)+")
+_BY_RE = re.compile(r"(?i)\bby\s+([^|()\[\]\-–—,:#]+)")
+
+
+def speaker_from_title(title: str) -> str:
+  """Finds the speaker in titles like '... | Khutbah by Sh. Mohammad Elshinawy'."""
+  for m in reversed(list(_BY_RE.finditer(title or ""))):
+    name = _HONORIFIC_RE.sub("", m.group(1).strip()).strip(" .")
+    words = name.split()
+    if 1 <= len(words) <= 5 and words[0][:1].isupper():
+      return " ".join(words)
+  return ""
+
+
+def resolve_speaker(channel, video_title: str) -> str:
+  """The channel's speaker, or (for "Various") the one named in the title, else the channel."""
+  speaker = (channel.speaker or "").strip()
+  if speaker.lower() not in PLACEHOLDER_SPEAKERS:
+    return speaker
+  return speaker_from_title(video_title) or channel.name
+
+
 def title_for(draft: dict) -> str:
-  return f"Khutbah: {draft['topic']} ({draft['surah_en']} {draft['ayat_label']})"
+  surah = " ".join(x for x in (draft.get("surah_en", ""), draft.get("ayat_label", "")) if x.strip())
+  return f"Khutbah: {draft['topic']} ({surah})" if surah else f"Khutbah: {draft['topic']}"
 
 
 def _fixed(name: str) -> str:
@@ -89,11 +130,12 @@ def render_file(draft: dict, sections: list[dict], *, video, channel, date: date
   fields = {
       "title": title_for(draft),
       "topic": draft["topic"],
-      "surah": draft["surah_en"],
-      "ayat": draft["ayat_label"],
+      # No main surah is allowed: empty strings, the site shows "No surah".
+      "surah": (draft.get("surah_en") or "").strip(),
+      "ayat": (draft.get("ayat_label") or "").strip(),
       "mainAyat": draft.get("main_ayat", []),
       "summary": draft.get("summary", ""),
-      "speaker": channel.speaker,
+      "speaker": resolve_speaker(channel, video.title),
       "channel": channel.name,
       "videoId": video.video_id,
       "videoUrl": video.url,

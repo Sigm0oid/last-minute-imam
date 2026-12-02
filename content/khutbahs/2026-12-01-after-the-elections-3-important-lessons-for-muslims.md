@@ -5,7 +5,7 @@ surah: "Ar-Rum"
 ayat: "2-5"
 mainAyat: ["10:12", "30:2-5", "3:26", "30:48-50"]
 summary: "Drawing from Surahs Yunus, Ar-Rum, and Ali 'Imran, this khutbah offers three Quranic lessons after elections: stay grateful and active after relief, view politics realistically without making politicians our role models, and remember that all power and relief belong to Allah alone."
-speaker: "Various"
+speaker: "Mohammad Elshinawy"
 channel: "Yaqeen Institute"
 videoId: "bdtXQ71B1nQ"
 videoUrl: "https://www.youtube.com/watch?v=bdtXQ71B1nQ"

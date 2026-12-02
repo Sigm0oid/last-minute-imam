@@ -101,6 +101,17 @@ def check_hadith_bullets(
   ]
 
 
+def slug_and_date(video: youtube.Video, topic: str,
+                  today: datetime.date) -> tuple[str, datetime.date]:
+  """The khutbah's date is the video's upload date (run date only if unknown).
+
+  Existing files are never renamed, so their URLs stay the same; only new
+  files get the upload date as their slug prefix.
+  """
+  date = assemble.upload_date(video.published_at, today)
+  return assemble.make_slug(date, topic), date
+
+
 def off_week(conf: cfg.Config, today: datetime.date) -> bool:
   """True when a scheduled run should skip because of every_n_weeks."""
   if conf.every_n_weeks <= 1 or os.environ.get("GITHUB_EVENT_NAME") != "schedule":
@@ -179,7 +190,8 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Drafting {video.video_id} {video.title} ...")
     try:
       d = draft_mod.generate(
-          video_url=video.url, video_title=video.title, speaker=ch.speaker, model=conf.model,
+          video_url=video.url, video_title=video.title,
+          speaker=assemble.resolve_speaker(ch, video.title), model=conf.model,
           media_resolution=conf.media_resolution, transcript=transcript,
       )
     except Exception as e:  # pylint: disable=broad-except
@@ -197,20 +209,20 @@ def main(argv: list[str] | None = None) -> int:
     full, probs_full = fill_sections(full, source, surahs, hadith_full)
     short, probs_short = fill_sections(short, source, surahs, hadith_short)
 
-    slug = assemble.make_slug(today, d["topic"])
+    slug, date = slug_and_date(video, d["topic"], today)
     cfg.CONTENT_FULL.mkdir(parents=True, exist_ok=True)
     (cfg.CONTENT_FULL / f"{slug}.md").write_text(
-        assemble.render_file(d, full, video=video, channel=ch, date=today, version="full"),
+        assemble.render_file(d, full, video=video, channel=ch, date=date, version="full"),
         encoding="utf-8")
     if short:
       cfg.CONTENT_SHORT.mkdir(parents=True, exist_ok=True)
       (cfg.CONTENT_SHORT / f"{slug}.md").write_text(
-          assemble.render_file(d, short, video=video, channel=ch, date=today, version="short"),
+          assemble.render_file(d, short, video=video, channel=ch, date=date, version="short"),
           encoding="utf-8")
 
     done[video.video_id] = {
         "title": video.title, "slug": slug, "main_ayat": d.get("main_ayat", []),
-        "date": today.isoformat(), "channel": ch.name,
+        "date": date.isoformat(), "channel": ch.name,
     }
     titles.append(d["topic"])
 

@@ -107,7 +107,11 @@ export function khutbahGraph(d: KhutbahData, opts: KhutbahLdOptions) {
   const { slug, version = 'full', site } = opts;
   const url = absUrl(khutbahPath(slug, version), site);
   const published = d.date.toISOString();
-  const speaker = { '@type': 'Person', name: d.speaker };
+  // The pipeline writes "Various" when it could not name one imam: credit the channel then.
+  const named = Boolean(d.speaker.trim()) && !/^various$/i.test(d.speaker.trim());
+  const speaker = named
+    ? { '@type': 'Person', name: d.speaker }
+    : { '@type': 'Organization', name: d.channel };
 
   const article = {
     '@type': 'Article',
@@ -125,12 +129,17 @@ export function khutbahGraph(d: KhutbahData, opts: KhutbahLdOptions) {
     keywords: [d.topic, d.surah, ...(d.tags ?? [])].filter(Boolean).join(', '),
     about: [
       { '@type': 'Thing', name: d.topic },
-      {
-        '@type': 'CreativeWork',
-        name: `Quran, Surah ${d.surah} ${d.ayat}`.trim(),
-        ...(d.mainAyat && d.mainAyat.length ? { identifier: d.mainAyat } : {}),
-        isPartOf: { '@type': 'Book', name: 'The Quran', inLanguage: 'ar' },
-      },
+      // Khutbahs with no main surah (hadith or stories) don't claim a Quran passage.
+      ...(d.surah.trim()
+        ? [
+            {
+              '@type': 'CreativeWork',
+              name: `Quran, Surah ${d.surah} ${d.ayat}`.trim(),
+              ...(d.mainAyat && d.mainAyat.length ? { identifier: d.mainAyat } : {}),
+              isPartOf: { '@type': 'Book', name: 'The Quran', inLanguage: 'ar' },
+            },
+          ]
+        : []),
     ],
     // The script is written in our own words, so the site is the author; the speaker
     // whose khutbah it follows is credited as contributor and as creator of the source video.
