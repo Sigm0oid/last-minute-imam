@@ -4,8 +4,6 @@ import tempfile
 import unittest
 from unittest import mock
 
-import requests
-
 from pipeline import config as cfg
 from pipeline import hadith
 from pipeline import run_weekly
@@ -120,7 +118,7 @@ class NetworkAndCacheTest(unittest.TestCase):
   def test_network_error_returns_unavailable_without_crashing(self):
     with tempfile.TemporaryDirectory() as td:
       cache_dir = pathlib.Path(td)
-      with mock.patch("pipeline.hadith.requests.get", side_effect=requests.ConnectionError("offline")):
+      with mock.patch("pipeline.hadith._http_get_json", side_effect=OSError("offline")):
         cols = hadith.load_collections(["bukhari", "muslim"], cache_dir=cache_dir)
       self.assertTrue(cols.unavailable)
       res = hadith.check("«إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ»", cols)
@@ -132,20 +130,17 @@ class NetworkAndCacheTest(unittest.TestCase):
 
   def test_caches_downloaded_edition_and_reuses_cache(self):
     fixture = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
-    fake_resp = mock.Mock()
-    fake_resp.json.return_value = fixture["ara-bukhari"]
-    fake_resp.raise_for_status.return_value = None
 
     with tempfile.TemporaryDirectory() as td:
       cache_dir = pathlib.Path(td)
-      with mock.patch("pipeline.hadith.requests.get", return_value=fake_resp) as get_mock:
+      with mock.patch("pipeline.hadith._http_get_json", return_value=fixture["ara-bukhari"]) as get_mock:
         cols1 = hadith.load_collections(["bukhari"], cache_dir=cache_dir)
         self.assertEqual(get_mock.call_count, 1)
         self.assertTrue((cache_dir / "ara-bukhari.json").exists())
         self.assertEqual(len(cols1), 1)
 
-      # Second load must read from cache without touching requests.get.
-      with mock.patch("pipeline.hadith.requests.get", side_effect=AssertionError("should use cache")):
+      # Second load must read from cache without making any HTTP request.
+      with mock.patch("pipeline.hadith._http_get_json", side_effect=AssertionError("should use cache")):
         cols2 = hadith.load_collections(["bukhari"], cache_dir=cache_dir)
       m = hadith.find("«إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ»", cols2)
       self.assertIsNotNone(m)

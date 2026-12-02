@@ -13,9 +13,8 @@ import json
 import math
 import pathlib
 import re
+import urllib.request
 from typing import Iterable
-
-import requests
 
 from pipeline import config as cfg
 
@@ -303,15 +302,29 @@ def collection_from_data(name: str, data: dict) -> Collection:
   return Collection(key=key, display_name=default_display, slug=slug, entries=entries)
 
 
+def _http_get_json(url: str, timeout: int = 30) -> object:
+  """Fetches JSON from url, using requests when installed and urllib otherwise."""
+  try:
+    import requests  # pylint: disable=g-import-not-at-top
+  except ImportError:
+    requests = None
+
+  if requests is not None:
+    resp = requests.get(url, timeout=timeout)
+    resp.raise_for_status()
+    return resp.json()
+
+  with urllib.request.urlopen(url, timeout=timeout) as resp:
+    return json.loads(resp.read().decode("utf-8"))
+
+
 def _fetch_edition(edition: str, timeout: int = 30) -> dict:
   """Downloads an edition from jsDelivr, trying .min.json first with .json fallback."""
   last_err: Exception | None = None
   for suffix in (".min.json", ".json"):
     url = f"{CDN_BASE}/{edition}{suffix}"
     try:
-      resp = requests.get(url, timeout=timeout)
-      resp.raise_for_status()
-      data = resp.json()
+      data = _http_get_json(url, timeout=timeout)
       if isinstance(data, dict) and "hadiths" in data:
         return data
       raise ValueError(f"Unexpected JSON shape from {url}")
