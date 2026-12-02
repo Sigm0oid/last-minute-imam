@@ -10,7 +10,7 @@ channel: "Yaqeen Institute"
 videoId: "Zv5jdWtBr-g"
 videoUrl: "https://www.youtube.com/watch?v=Zv5jdWtBr-g"
 videoTitle: "Why The Early Muslims Loved Winter | LATEST Khutbah by Sh. Mohammad Elshinawy"
-date: "2026-12-01"
+date: "2026-11-06"
 draft: false
 tags: ["winter", "qiyam", "fasting", "worship", "salaf"]
 version: "full"

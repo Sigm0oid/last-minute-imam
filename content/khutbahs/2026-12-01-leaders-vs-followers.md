@@ -10,7 +10,7 @@ channel: "Bayyinah Institute"
 videoId: "yyU0J2JjjcQ"
 videoUrl: "https://www.youtube.com/watch?v=yyU0J2JjjcQ"
 videoTitle: "Leaders vs Followers (Allah Made You Powerful) | Khutbah By Ustadh Nouman Ali Khan"
-date: "2026-12-01"
+date: "2026-11-21"
 draft: false
 tags: ["pioneers", "jealousy", "youth", "community", "bani-israel"]
 version: "full"

@@ -10,7 +10,7 @@ channel: "Yaqeen Institute"
 videoId: "bdtXQ71B1nQ"
 videoUrl: "https://www.youtube.com/watch?v=bdtXQ71B1nQ"
 videoTitle: "After the Elections: 3 Important Lessons for Muslims | Khutbah by Sh. Mohammad Elshinawy"
-date: "2026-12-01"
+date: "2026-11-20"
 draft: false
 tags: ["elections", "gratitude", "politics", "tawakkul", "civic-engagement"]
 version: "short"

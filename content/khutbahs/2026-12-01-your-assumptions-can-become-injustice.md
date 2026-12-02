@@ -10,7 +10,7 @@ channel: "Bayyinah Institute"
 videoId: "rQcj09k6TIw"
 videoUrl: "https://www.youtube.com/watch?v=rQcj09k6TIw"
 videoTitle: "Your Assumptions Can Become Injustice | Khutbah By Nouman Ali Khan"
-date: "2026-12-01"
+date: "2026-11-06"
 draft: false
 tags: ["rumors", "assumptions", "injustice", "gossip", "iman"]
 version: "full"
