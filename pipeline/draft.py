@@ -21,7 +21,11 @@ def _schema():
   # Imported lazily so tests and --dry-run work without the SDK installed.
   from pydantic import BaseModel  # pylint: disable=g-import-not-at-top
 
-  class Section(BaseModel):
+  class FullSection(BaseModel):
+    subtitle: str
+    paragraphs: list[str]
+
+  class ShortSection(BaseModel):
     subtitle: str
     bullets: list[str]
 
@@ -31,8 +35,8 @@ def _schema():
     ayat_label: str
     main_ayat: list[str]
     summary: str
-    sections: list[Section]
-    short_sections: list[Section]
+    sections: list[FullSection]
+    short_sections: list[ShortSection]
     hinted_arabic: list[str]
     tags: list[str]
 

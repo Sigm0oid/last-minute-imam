@@ -46,6 +46,17 @@ Each khutbah is a standalone Markdown file in `content/khutbahs/` with YAML fron
 - Quranic verses are never simplified or altered and are cross-checked against Quran.com.
 - Every script is reviewed by a human before merge, and readers are encouraged to review the Arabic once before delivering it.
 
+## Biweekly GitHub Automation Setup
+
+`.github/workflows/weekly.yml` runs every two weeks (Wednesdays at 20:37 UTC on even ISO weeks, controlled by `every_n_weeks = 2` in `config.toml`) and opens a **draft pull request** with new full and short khutbah scripts plus Quran/hadith verification checklists.
+
+To enable it on GitHub:
+
+1. **Add `GEMINI_API_KEY`** under **Settings → Secrets and variables → Actions → New repository secret** (from [Google AI Studio](https://aistudio.google.com/apikey)).
+2. **Optional — `YOUTUBE_API_KEY`**: If omitted, the pipeline automatically discovers videos via `yt-dlp` and falls back to YouTube's public RSS feed. Adding a YouTube Data API v3 key makes scanning large lookbacks faster and avoids YouTube rate limits.
+3. **Allow Actions to open PRs**: Under **Settings → Actions → General → Workflow permissions**, enable **Allow GitHub Actions to create and approve pull requests**.
+4. **Test manually**: Open **Actions → Biweekly khutbah drafts → Run workflow**. Use `dry_run: true` first to verify channel scanning without calling Gemini or opening a PR.
+
 ## License
 
 This project is licensed under the terms in [LICENSE](LICENSE).

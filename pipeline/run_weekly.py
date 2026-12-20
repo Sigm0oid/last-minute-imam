@@ -1,11 +1,12 @@
-"""Weekly entry point.
+"""Biweekly/weekly entry point.
 
-  python -m pipeline.run_weekly                     # normal weekly run (GitHub Actions)
+  python -m pipeline.run_weekly                     # normal scheduled run (GitHub Actions)
   python -m pipeline.run_weekly --dry-run           # only list new videos, no Gemini calls
   python -m pipeline.run_weekly --video-id XYZ      # draft one specific video
   python -m pipeline.run_weekly --video-id XYZ --transcript talk.txt   # use your own transcript
 
-Needs YOUTUBE_API_KEY and GEMINI_API_KEY in the environment.
+Requires GEMINI_API_KEY in the environment (except for --dry-run or off-weeks).
+YOUTUBE_API_KEY is optional: when unset, video discovery falls back to yt-dlp / YouTube RSS.
 """
 
 from __future__ import annotations
@@ -41,21 +42,43 @@ def existing_video_ids(content_dir: pathlib.Path | None = None) -> set[str]:
 def find_candidates(conf: cfg.Config, done: dict, api_key: str, allow_pending: bool,
                     log, seen_ids: set[str] | None = None) -> list[tuple[cfg.Channel, youtube.Video]]:
   known = set(done) | (seen_ids or set())
-  found = []
+  found: list[tuple[cfg.Channel, youtube.Video]] = []
+  granted_channels = 0
+  failed_channels = 0
+  last_err: Exception | None = None
+
   for ch in conf.channels:
     if not ch.granted and not allow_pending:
       log(f"- Skipped {ch.name}: permission is {ch.permission!r} (needs GRANTED)")
       continue
-    pid = youtube.uploads_playlist_id(ch.handle, api_key)
-    uploads = youtube.recent_uploads(pid, api_key, conf.lookback)
-    vids = youtube.filter_khutbahs(
-        youtube.filter_by_age(uploads, conf.max_age_days), conf.title_include, conf.title_exclude
-    )
+    granted_channels += 1
+    try:
+      uploads = youtube.channel_uploads(ch.handle, conf.lookback, api_key=api_key)
+    except Exception as exc:  # pylint: disable=broad-except
+      failed_channels += 1
+      last_err = exc
+      log(f"- Failed to scan {ch.name} ({ch.handle}): {exc}")
+      print(f"Failed to scan {ch.name}: {exc}", file=sys.stderr)
+      continue
+
+    vids = youtube.filter_khutbahs(uploads, conf.title_include, conf.title_exclude)
+    if conf.max_age_days > 0:
+      vids = youtube.enrich_missing_dates(vids, api_key=api_key)
+      vids = youtube.filter_by_age(vids, conf.max_age_days)
     latest = vids[:conf.latest_per_channel]
+    new_vids = [v for v in latest if v.video_id not in known]
+    if new_vids:
+      enriched = {v.video_id: v for v in youtube.enrich_missing_dates(new_vids, api_key=api_key)}
+      latest = [enriched.get(v.video_id, v) for v in latest]
     for v in latest:
       status = "done" if v.video_id in known else "NEW"
-      log(f"- {ch.name}: `{v.video_id}` {v.title} ({status})")
+      date_note = f" [{v.published_at[:10]}]" if v.published_at else ""
+      log(f"- {ch.name} ({ch.permission}): `{v.video_id}`{date_note} {v.title} ({status})")
     found += [(ch, v) for v in latest if v.video_id not in known]
+
+  if granted_channels and failed_channels == granted_channels and last_err is not None:
+    raise last_err
+
   found.sort(key=lambda cv: cv[1].published_at, reverse=True)
   return found
 
@@ -71,21 +94,22 @@ def fill_sections(sections: list[dict], source, surahs: list[int] = (),
                   hadith: list[str] = ()) -> tuple[list[dict], list[str]]:
   """Cross-checks typed Arabic, then fills Quran placeholders.
 
-  Hadith bullets skip the typed-Arabic check: they are not Quran, a human
+  Hadith items skip the typed-Arabic check: they are not Quran, a human
   verifies them from the PR checklist.
   """
   out, problems = [], []
   skip = set(hadith)
   for s in sections:
-    bullets = []
-    for b in s["bullets"]:
-      if b not in skip:
-        b, probs = quran.verify_typed_arabic(b, source, surahs)
+    key, items = assemble.section_items(s)
+    filled = []
+    for item in items:
+      if item not in skip:
+        item, probs = quran.verify_typed_arabic(item, source, surahs)
         problems += probs
-      text, probs = quran.fill(b, source, surahs)
-      bullets.append(text)
+      text, probs = quran.fill(item, source, surahs)
+      filled.append(text)
       problems += probs
-    out.append({"subtitle": s["subtitle"], "bullets": bullets})
+    out.append({"subtitle": s["subtitle"], key: filled})
   return out, problems
 
 
@@ -94,7 +118,7 @@ def check_hadith_bullets(
     collections: hadith_mod.CollectionSet | list[hadith_mod.Collection] | None,
     min_score: float = cfg.DEFAULT_HADITH_MIN_SCORE,
 ) -> list[str]:
-  """Cross-checks hadith bullets and formats PR checklist lines."""
+  """Cross-checks hadith items and formats PR checklist lines."""
   return [
       hadith_mod.format_check(h, hadith_mod.check(h, collections, min_score=min_score))
       for h in bullets
@@ -150,15 +174,17 @@ def main(argv: list[str] | None = None) -> int:
     _write_outputs(args.out, report, [], 0)
     return 0
 
-  yt_key = os.environ.get("YOUTUBE_API_KEY", "")
+  yt_key = os.environ.get("YOUTUBE_API_KEY", "").strip()
   if not yt_key:
-    print("YOUTUBE_API_KEY is not set", file=sys.stderr)
-    return 2
+    print("YOUTUBE_API_KEY is not set; using keyless YouTube discovery (yt-dlp / RSS fallback).")
 
   if args.video_id:
-    vids = youtube.video_details([args.video_id], yt_key)
+    vids = youtube.fetch_video_details([args.video_id], api_key=yt_key)
     if not vids:
-      print(f"Video {args.video_id} not found", file=sys.stderr)
+      msg = f"Video {args.video_id} not found"
+      log(f"\n**Error:** {msg}")
+      print(msg, file=sys.stderr)
+      _write_outputs(args.out, report, [], 0)
       return 2
     candidates = [(channel_for(conf, vids[0]), vids[0])]
     log(f"- Forced: `{vids[0].video_id}` {vids[0].title}")
@@ -169,12 +195,18 @@ def main(argv: list[str] | None = None) -> int:
 
   candidates = candidates[: args.limit or conf.max_new_per_run]
   if not candidates or args.dry_run:
-    log("" if candidates else "\nNothing new this week.")
+    log("\nDry run complete (no Gemini calls made)." if (candidates and args.dry_run) else "\nNothing new this run.")
     _write_outputs(args.out, report, [], 0)
     return 0
 
-  if not os.environ.get("GEMINI_API_KEY"):
-    print("GEMINI_API_KEY is not set", file=sys.stderr)
+  if not os.environ.get("GEMINI_API_KEY", "").strip():
+    msg = (
+        "GEMINI_API_KEY is not set. Add it under GitHub repository "
+        "Settings -> Secrets and variables -> Actions -> New repository secret."
+    )
+    log(f"\n**Error:** {msg}")
+    print(msg, file=sys.stderr)
+    _write_outputs(args.out, report, [], 0)
     return 2
 
   from pipeline import draft as draft_mod  # pylint: disable=g-import-not-at-top
@@ -186,7 +218,7 @@ def main(argv: list[str] | None = None) -> int:
   transcript = args.transcript.read_text(encoding="utf-8") if args.transcript else None
 
   for ch, video in candidates:
-    report += ["", f"## {video.title}", "", f"Video: {video.url}", ""]
+    report += ["", f"## {video.title}", "", f"Video: {video.url}", f"Channel: {ch.name} (`{ch.permission}`)", ""]
     print(f"Drafting {video.video_id} {video.title} ...")
     try:
       d = draft_mod.generate(
@@ -226,13 +258,13 @@ def main(argv: list[str] | None = None) -> int:
     }
     titles.append(d["topic"])
 
-    n_full = sum(len(s["bullets"]) for s in full)
-    n_short = sum(len(s["bullets"]) for s in short)
+    n_full = sum(len(assemble.section_items(s)[1]) for s in full)
+    n_short = sum(len(assemble.section_items(s)[1]) for s in short)
     report += [
         f"**{assemble.title_for(d)}**", "",
-        f"- Files: `content/khutbahs/{slug}.md` ({n_full} bullets), `content/short/{slug}.md` ({n_short} bullets)",
-        f"- Main ayat: {', '.join(d.get('main_ayat', []))}",
-        "- Subtitles: " + " · ".join(s["subtitle"] for s in full), "",
+        f"- Files: `content/khutbahs/{slug}.md` ({n_full} paragraphs), `content/short/{slug}.md` ({n_short} bullets)",
+        f"- Main ayat: {', '.join(d.get('main_ayat', [])) or 'None'}",
+        "- Subtitles (short): " + (" · ".join(s["subtitle"] for s in short) if short else "None"), "",
         "### Please check before merging", "",
     ]
     hadith_items = list(dict.fromkeys(hadith_full + hadith_short))
