@@ -7,8 +7,6 @@ import json
 import re
 import unicodedata
 
-from pipeline import config as cfg
-
 HADITH_MARK = "[[hadith]]"
 
 
@@ -67,36 +65,51 @@ def title_for(draft: dict) -> str:
   return f"Khutbah: {draft['topic']} ({surah})" if surah else f"Khutbah: {draft['topic']}"
 
 
-def _fixed(name: str) -> str:
-  return (cfg.PROMPT_DIR / name).read_text(encoding="utf-8").strip()
+def section_items(section: dict) -> tuple[str, list[str]]:
+  """Returns (key, items) for a section using either 'paragraphs' (full) or 'bullets' (short)."""
+  if "paragraphs" in section:
+    return "paragraphs", list(section.get("paragraphs") or [])
+  return "bullets", list(section.get("bullets") or [])
 
 
 def strip_hadith_marks(sections: list[dict]) -> tuple[list[dict], list[str]]:
-  """Removes [[hadith]] markers. Returns (clean sections, hadith bullets)."""
+  """Removes [[hadith]] markers. Returns (clean sections, hadith items)."""
   hadith, out = [], []
   for s in sections:
-    bullets = []
-    for b in s["bullets"]:
-      if HADITH_MARK in b:
-        b = b.replace(HADITH_MARK, "").strip()
-        hadith.append(b)
-      bullets.append(b)
-    out.append({"subtitle": s["subtitle"], "bullets": bullets})
+    key, items = section_items(s)
+    cleaned = []
+    for item in items:
+      if HADITH_MARK in item:
+        item = item.replace(HADITH_MARK, "").strip()
+        hadith.append(item)
+      cleaned.append(item)
+    out.append({"subtitle": s["subtitle"], key: cleaned})
   return out, hadith
 
 
-def render_body(sections: list[dict]) -> str:
-  lines = ["## Opening", "", _fixed("opening.md"), "", "## First khutbah", ""]
+def render_body(sections: list[dict], *, topic: str = "", version: str = "full") -> str:
+  lines: list[str] = []
+  if topic.strip():
+    lines += [f"# Khutbah: {topic.strip()}", ""]
+  as_bullets = version == "short"
   for s in sections:
+    key, items = section_items(s)
+    use_bullets = as_bullets and key != "paragraphs"
     lines.append(f"### {s['subtitle'].strip()}")
     lines.append("")
-    for b in s["bullets"]:
-      b = " ".join(b.split())
-      if b:
-        lines.append(f"- {b}")
-    lines.append("")
-  lines += [_fixed("closing_first.md"), "", "## Second khutbah", "", _fixed("second_khutbah.md"), ""]
-  return "\n".join(lines)
+    if use_bullets:
+      for b in items:
+        b = " ".join(b.split())
+        if b:
+          lines.append(f"- {b}")
+      lines.append("")
+    else:
+      for p in items:
+        p = " ".join(p.split())
+        if p:
+          lines.append(p)
+          lines.append("")
+  return "\n".join(lines).rstrip() + "\n"
 
 
 def frontmatter(fields: dict) -> str:
@@ -145,4 +158,4 @@ def render_file(draft: dict, sections: list[dict], *, video, channel, date: date
       "tags": draft.get("tags", []),
       "version": version,
   }
-  return frontmatter(fields) + "\n\n" + render_body(sections)
+  return frontmatter(fields) + "\n\n" + render_body(sections, topic=draft["topic"], version=version)

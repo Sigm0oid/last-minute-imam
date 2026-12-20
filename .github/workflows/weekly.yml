@@ -1,14 +1,26 @@
-name: Weekly khutbah drafts
+name: Biweekly khutbah drafts
 
 on:
   schedule:
-    - cron: "0 22 * * 3"   # Wednesdays 22:00 UTC; every_n_weeks in config.toml skips off weeks
+    # Runs every Wednesday at 20:37 UTC (off-peak minute to reduce GitHub cron queue delays).
+    # every_n_weeks = 2 in config.toml skips odd ISO weeks, so scheduled drafts run every 2 weeks.
+    - cron: "37 20 * * 3"
   workflow_dispatch:
     inputs:
       video_id:
         description: "Draft one specific YouTube video ID (optional)"
         required: false
         default: ""
+      dry_run:
+        description: "Scan for new videos only (no Gemini calls, no PR)"
+        type: boolean
+        required: false
+        default: false
+      allow_pending:
+        description: "Include channels with PENDING permission (private testing only)"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write
@@ -31,8 +43,8 @@ jobs:
           cache: pip
           cache-dependency-path: pipeline/requirements.txt
 
-      - name: Install
-        run: pip install -r pipeline/requirements.txt
+      - name: Install dependencies
+        run: pip install -r pipeline/requirements.txt yt-dlp
 
       - name: Cache Quran text
         uses: actions/cache@v6
@@ -52,19 +64,34 @@ jobs:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           VIDEO_ID: ${{ inputs.video_id }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          ALLOW_PENDING: ${{ inputs.allow_pending }}
         run: |
+          args=(--out pr_body.md)
           if [ -n "$VIDEO_ID" ]; then
-            python -m pipeline.run_weekly --out pr_body.md --video-id "$VIDEO_ID"
-          else
-            python -m pipeline.run_weekly --out pr_body.md
+            args+=(--video-id "$VIDEO_ID")
+          fi
+          if [ "$DRY_RUN" = "true" ]; then
+            args+=(--dry-run)
+          fi
+          if [ "$ALLOW_PENDING" = "true" ]; then
+            args+=(--allow-pending)
+          fi
+          python -m pipeline.run_weekly "${args[@]}"
+
+      - name: Publish run summary
+        if: always()
+        run: |
+          if [ -f pr_body.md ]; then
+            cat pr_body.md >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Open draft pull request for review
         if: steps.run.outputs.count != '' && steps.run.outputs.count != '0'
         uses: peter-evans/create-pull-request@v8
         with:
-          branch: weekly/${{ steps.run.outputs.date }}-${{ github.run_number }}
-          title: "Khutbah drafts: ${{ steps.run.outputs.titles }}"
+          branch: khutbah/${{ steps.run.outputs.date }}-${{ github.run_number }}
+          title: "Khutbahs ${{ steps.run.outputs.date }}: ${{ steps.run.outputs.titles }}"
           body-path: pr_body.md
           commit-message: "Draft khutbahs ${{ steps.run.outputs.date }}"
           draft: true
