@@ -93,6 +93,16 @@ class KeylessYoutubeTest(unittest.TestCase):
     self.assertEqual(got, expected)
     rss_mock.assert_called_once_with("@bayyinah", 50)
 
+  def test_channel_uploads_merges_rss_dates_into_ytdlp_results(self):
+    ytdlp_vids = [v("Khutbah A", "idA", published="")]
+    rss_vids = [v("Khutbah A", "idA", published="2026-12-18T17:00:00+00:00", channel="Bayyinah")]
+    with mock.patch("pipeline.youtube.shutil.which", return_value="/usr/bin/yt-dlp"), \
+         mock.patch("pipeline.youtube.recent_uploads_ytdlp", return_value=ytdlp_vids), \
+         mock.patch("pipeline.youtube.recent_uploads_rss", return_value=rss_vids):
+      got = youtube.channel_uploads("@bayyinah", limit=50, api_key="")
+    self.assertEqual(got[0].published_at, "2026-12-18T17:00:00+00:00")
+    self.assertEqual(got[0].channel_title, "Bayyinah")
+
   def test_enrich_missing_dates_fills_blank_dates(self):
     raw = [v("No Date Khutbah", "id1", published=""), v("Has Date", "id2", published="2026-12-01")]
     detail = v("No Date Khutbah", "id1", published="2026-12-12", channel="Bayyinah Institute")

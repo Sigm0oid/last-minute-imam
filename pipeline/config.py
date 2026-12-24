@@ -61,7 +61,7 @@ def load_config(path: pathlib.Path | None = None) -> Config:
   return Config(
       site_name=raw["site"]["name"],
       site_url=raw["site"]["url"].rstrip("/"),
-      model=p.get("model", "gemini-2.5-pro"),
+      model=p.get("model", "gemini-3.8-flash"),
       media_resolution=p.get("media_resolution", "low"),
       max_new_per_run=int(p.get("max_new_per_run", 3)),
       lookback=int(p.get("lookback", 50)),

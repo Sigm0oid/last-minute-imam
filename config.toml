@@ -8,7 +8,7 @@ url = "https://lastminuteimam.org"   # change to your real domain
 [pipeline]
 # Gemini model used to draft scripts. Check https://ai.google.dev/gemini-api/docs/models
 # for the current model names and swap this when a better one ships.
-model = "gemini-2.5-pro"
+model = "gemini-3.8-flash"
 # "low" makes video input much cheaper. The talk is mostly audio, so low is fine.
 media_resolution = "low"
 # Max new khutbahs drafted per weekly run.
@@ -49,4 +49,4 @@ permission = "GRANTED 2026-12-01"   # add how it was given, e.g. "by email from 
 handle = "@yaqeeninstituteofficial"
 name = "Yaqeen Institute"
 speaker = "Various"   # "Various": the speaker is read from each video title ("Khutbah by Sh. X" -> "X")
-permission = "PENDING"
+permission = "GRANTED 2026-12-24"

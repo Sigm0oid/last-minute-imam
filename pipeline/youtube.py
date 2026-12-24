@@ -258,6 +258,31 @@ def recent_uploads_rss(handle: str, limit: int = 50, timeout: int = 30) -> list[
   return parse_rss_feed(xml_text)[:limit]
 
 
+def _merge_rss_dates(handle: str, videos: list[Video]) -> list[Video]:
+  """Fills missing upload dates from YouTube's public RSS feed (best-effort)."""
+  if not any(not v.published_at for v in videos):
+    return videos
+  try:
+    rss_by_id = {v.video_id: v for v in recent_uploads_rss(handle)}
+  except Exception:  # pylint: disable=broad-except
+    return videos
+  out: list[Video] = []
+  for v in videos:
+    r = rss_by_id.get(v.video_id)
+    if r is not None and not v.published_at and r.published_at:
+      out.append(
+          Video(
+              video_id=v.video_id,
+              title=v.title or r.title,
+              published_at=r.published_at,
+              channel_title=v.channel_title or r.channel_title,
+          )
+      )
+    else:
+      out.append(v)
+  return out
+
+
 def channel_uploads(handle: str, limit: int = 50, api_key: str = "") -> list[Video]:
   """Lists recent uploads using YouTube Data API v3 when api_key is set, else yt-dlp -> RSS."""
   if api_key:
@@ -268,7 +293,7 @@ def channel_uploads(handle: str, limit: int = 50, api_key: str = "") -> list[Vid
     try:
       vids = recent_uploads_ytdlp(handle, limit)
       if vids:
-        return vids
+        return _merge_rss_dates(handle, vids)
     except Exception as exc:  # pylint: disable=broad-except
       errors.append(f"yt-dlp: {exc}")
   try:
